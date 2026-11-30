@@ -61,6 +61,15 @@ assets:
 # /tiles/<id>/ et /assets/<id>/ en immuable, et /publications.json.
 donnees:
   replicas: 1
+  # Débit par adresse IP (C-04, H-05, H-06), posé par nginx (Traefik ne compte
+  # que des requêtes) : requêtes simultanées (429 au-delà) et débit de chacune,
+  # soit 16 Mo/s au plus par adresse IP sur un lien de 125 Mo/s.
+  limites:
+    requetes: 16
+    debit: 1m
+  # Réseau des pods (k3s) : nginx y croit le X-Forwarded-For de Traefik, seul
+  # à joindre ce pod (NetworkPolicy), pour connaître l'adresse du client.
+  reseauPods: 10.42.0.0/16
   resources:
     requests: { cpu: 100m, memory: 128Mi }
     limits: { cpu: "4", memory: 1Gi }
@@ -84,12 +93,22 @@ traefik:
   certResolver: letsencrypt
   # Namespace de Traefik : seul autorisé à joindre les pods (NetworkPolicy).
   namespace: traefik
-  # Rate limits par adresse IP (H-01, H-02) : requêtes par seconde, burst, connexions simultanées.
+  # Rate limits par adresse IP (H-01, H-02, H-05), comptés par Traefik, qui
+  # voit l'adresse réelle (hostPort) ; au-delà : 429. Client (page, wasm) :
+  # requêtes par seconde, rafale.
   rateLimit:
     average: 50
     burst: 100
-    inFlight: 10
-  # Données (tiles, assets) : 585 tiles pour une vue de La Réunion (H-06).
+  # /ws : une requête = une ouverture de WebSocket (les messages, eux, sont
+  # bornés par le serveur de jeu) ; connexions par seconde, rafale, WebSockets
+  # simultanés par adresse IP.
+  rateLimitWs:
+    average: 1
+    burst: 5
+    inFlight: 4
+  # Données (tiles, assets) : le client regroupe ses plages et en garde 16 en
+  # vol au plus ; environ 60 requêtes au démarrage, quelques-unes par seconde
+  # ensuite (H-06).
   rateLimitDonnees:
-    average: 200
-    burst: 1000
+    average: 20
+    burst: 120

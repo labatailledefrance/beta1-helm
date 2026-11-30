@@ -4,7 +4,7 @@ Charts Helm de la beta 1 de **La Bataille de France**, publiés en OCI sur `ghcr
 
 | Chart | Contenu |
 |---|---|
-| `game` | Un monde : serveur (StatefulSet à une réplique, volume local), client (nginx), données (Jobs `datachain` et `assets`, PVC gardées, serveur de données nginx), IngressRoute Traefik (TLS Let's Encrypt, rate limits par adresse IP, en-têtes COOP et COEP), NetworkPolicies (tout fermé sauf depuis Traefik ; seuls les Jobs sortent, en 443). Images **par digest** uniquement |
+| `game` | Un monde : serveur (StatefulSet à une réplique, volume local), client (nginx), données (Jobs `datachain` et `assets`, PVC gardées, serveur de données nginx), IngressRoute Traefik (TLS Let's Encrypt, rate limits par adresse IP, en-têtes COOP et COEP), débit par adresse IP sur les données (nginx), NetworkPolicies (tout fermé sauf depuis Traefik ; seuls les Jobs sortent, en 443). Images **par digest** uniquement |
 
 Une version du chart `game` épingle les images par digest : la monter, c'est remettre le monde à zéro (H-01, H-07).
 
@@ -23,6 +23,20 @@ Les Jobs ne sont pas des hooks Helm : ils tournent à chaque installation ou mis
 
 `datachain.zones` limite la chaîne à quelques départements (`[D029, FRANCE]`) ; vide, c'est la France entière.
 
+## Limites par adresse IP (C-04, H-05, H-06)
+
+Traefik voit l'adresse réelle des clients (hostPort) et compte les requêtes ; au-delà, 429.
+
+| Route | Limite |
+|---|---|
+| `/ws` | 1 ouverture de WebSocket par seconde (rafale de 5), 4 WebSockets simultanés ; les messages sont bornés par le serveur de jeu |
+| `/tiles/`, `/assets/`, `/publications.json` | 20 requêtes par seconde (rafale de 120) |
+| client (page, wasm) | 50 requêtes par seconde (rafale de 100) |
+
+Traefik ne limite pas les octets : le nginx du serveur de données le fait, sur l'adresse du client qu'il lit dans le `X-Forwarded-For` de Traefik (seul à le joindre, NetworkPolicy ; `donnees.reseauPods`). 16 requêtes simultanées par adresse IP (429 au-delà), 1 Mo/s chacune : 16 Mo/s au plus par adresse IP (`donnees.limites`). Le client garde 16 requêtes en vol au plus et se met en repli sur un 429 (beta1-client).
+
+Les labels des pods ne portent pas la version du chart : monter le chart ne redémarre le serveur, donc ne remet le monde à zéro (H-01), que si son image ou sa configuration change.
+
 ## Installer
 
 Le cluster n'a pas de contrôle d'admission : la signature du chart et des images se vérifie **avant** l'installation, avec **cosign ≥ 3** ([releases](https://github.com/sigstore/cosign/releases)) : celui des distributions (2.x) ne lit pas les signatures en bundle OCI que produit la CI.
@@ -31,7 +45,7 @@ Le cluster n'a pas de contrôle d'admission : la signature du chart et des image
 ISSUER=https://token.actions.githubusercontent.com
 CHART_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/chart\.yml@.+$'
 IMAGE_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/image\.yml@.+$'
-VERSION=0.3.0
+VERSION=0.4.0
 SERVER=sha256:…      # digests publiés par la CI de chaque dépôt
 CLIENT=sha256:…
 DATACHAIN=sha256:…

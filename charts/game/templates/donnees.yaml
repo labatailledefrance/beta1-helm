@@ -12,12 +12,26 @@ metadata:
     {{- include "game.labels" . | nindent 4 }}
 data:
   default.conf: |
+    # Adresse réelle du client : dernier X-Forwarded-For posé hors du réseau
+    # des pods, c'est-à-dire par Traefik (seul à joindre ce pod).
+    set_real_ip_from {{ .Values.donnees.reseauPods }};
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive on;
+
+    # Débit par adresse IP (C-04, H-05) : requêtes simultanées × débit de
+    # chacune ; au-delà, 429 (le client se met en repli).
+    limit_conn_zone $binary_remote_addr zone=par_ip:10m;
+    limit_conn_status 429;
+    limit_conn_log_level warn;
+
     server {
         listen 8080;
         server_tokens off;
         autoindex off;
         sendfile on;
         tcp_nopush on;
+        limit_conn par_ip {{ .Values.donnees.limites.requetes }};
+        limit_rate {{ .Values.donnees.limites.debit }};
 
         # Tout add_header d'un location annule ceux du niveau au-dessus :
         # les en-têtes sont donc répétés dans chaque location.
@@ -61,10 +75,10 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "game.labels" . | nindent 8 }}
+        {{- include "game.podLabels" . | nindent 8 }}
         app.kubernetes.io/name: donnees
       annotations:
-        checksum/config: {{ printf "%s|%s" $tiles $assets | sha256sum | trunc 16 }}
+        checksum/config: {{ printf "%s|%s|%s|%s" $tiles $assets (toJson .Values.donnees.limites) .Values.donnees.reseauPods | sha256sum | trunc 16 }}
     spec:
       {{- include "game.podSecurity" . | nindent 6 }}
       # Publications complètes avant de servir quoi que ce soit.

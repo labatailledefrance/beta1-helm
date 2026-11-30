@@ -12,8 +12,20 @@ spec:
     average: {{ .Values.traefik.rateLimit.average }}
     burst: {{ .Values.traefik.rateLimit.burst }}
 ---
-# Données : rafales de lectures parallèles (une vue complète demande des
-# centaines de tiles, H-06), limite propre.
+# /ws : ouvertures de WebSocket (reconnexions comprises).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: rate-limit-ws
+  labels:
+    {{- include "game.labels" . | nindent 4 }}
+spec:
+  rateLimit:
+    average: {{ .Values.traefik.rateLimitWs.average }}
+    burst: {{ .Values.traefik.rateLimitWs.burst }}
+---
+# Données : plages regroupées, 16 requêtes en vol au plus par client (H-06) ;
+# le débit en octets est limité par le nginx du serveur de données.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
@@ -33,7 +45,7 @@ metadata:
     {{- include "game.labels" . | nindent 4 }}
 spec:
   inFlightReq:
-    amount: {{ .Values.traefik.rateLimit.inFlight }}
+    amount: {{ .Values.traefik.rateLimitWs.inFlight }}
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
@@ -64,7 +76,7 @@ spec:
     - match: Host(`{{ .Values.host }}`) && Path(`/ws`)
       kind: Rule
       middlewares:
-        - { name: rate-limit }
+        - { name: rate-limit-ws }
         - { name: in-flight-limit }
       services:
         - { name: server, port: ws }
