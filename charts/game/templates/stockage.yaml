@@ -2,7 +2,7 @@
 # ne retélécharge pas les sources. Avec stockage.noeud, local-path les crée dès
 # l'installation (sinon au premier pod qui les monte).
 {{- $v := .Values.stockage }}
-{{- range $nom, $taille := dict "sources" $v.sources "tiles" $v.tiles "assets" $v.assets }}
+{{- range $nom, $taille := dict "sources" $v.sources "tiles" $v.tiles "assets" $v.assets "meteo" $v.meteo }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

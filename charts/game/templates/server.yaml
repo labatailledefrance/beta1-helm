@@ -38,11 +38,15 @@ spec:
           env:
             # Publication de tiles à lire (sous /tiles).
             - { name: TILES, value: {{ printf "/tiles/%s" $tiles | quote }} }
+            # Prévisions météo (A-11) : relues quand elles changent ; absentes, météo calme.
+            - { name: METEO, value: /meteo/meteo.bin }
           volumeMounts:
             - { name: state, mountPath: /state }
             - { name: tiles, mountPath: /tiles, readOnly: true }
+            - { name: meteo, mountPath: /meteo, readOnly: true }
       volumes:
         - { name: tiles, persistentVolumeClaim: { claimName: tiles, readOnly: true } }
+        - { name: meteo, persistentVolumeClaim: { claimName: meteo, readOnly: true } }
   volumeClaimTemplates:
     - metadata: { name: state }
       spec:
