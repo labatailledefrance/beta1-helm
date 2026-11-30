@@ -4,7 +4,7 @@ Charts Helm de la beta 1 de **La Bataille de France**, publiés en OCI sur `ghcr
 
 | Chart | Contenu |
 |---|---|
-| `game` | Un monde : serveur (StatefulSet à une réplique, volume local), données (Jobs `datachain` et `assets`, PVC gardées, serveur de données nginx), météo réelle (CronJob `meteo`), IngressRoute Traefik (TLS Let's Encrypt, rate limits par adresse IP, en-têtes COOP et COEP), débit par adresse IP sur les données (nginx), NetworkPolicies (tout fermé sauf depuis Traefik ; seuls les Jobs et la météo sortent, en 443). Images **par digest** uniquement |
+| `game` | Un monde : serveur (StatefulSet à une réplique, volume local), données (Jobs `datachain` et `assets`, PVC gardées, serveur de données nginx), météo réelle (CronJob `meteo`), IngressRoute Traefik (TLS Let's Encrypt, rate limits par adresse IP), débit par adresse IP sur les données (nginx), NetworkPolicies (tout fermé sauf depuis Traefik ; seuls les Jobs et la météo sortent, en 443). Images **par digest** uniquement |
 
 Une version du chart `game` épingle les images par digest : la monter, c'est remettre le monde à zéro (H-01, H-07).
 
@@ -64,6 +64,8 @@ helm upgrade --install game oci://ghcr.io/labatailledefrance/charts/game --versi
 ```
 
 Sur srv, `KUBECONFIG=/etc/rancher/k3s/k3s.yaml`. Une mise à jour remet le monde à zéro.
+
+Si le protocole change (fingerprint de `beta1-common`), publier en même temps une **release du client** (tag `v*` de [beta1-client](https://github.com/labatailledefrance/beta1-client)) : les anciens clients affichent « Nouvelle version du jeu ».
 
 Chart et images sont publics sur ghcr.io : ni connexion ni secret de tirage.
 

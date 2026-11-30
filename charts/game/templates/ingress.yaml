@@ -74,9 +74,6 @@ spec:
     contentTypeNosniff: true
     referrerPolicy: no-referrer
     frameDeny: true
-    customResponseHeaders:
-      Cross-Origin-Opener-Policy: same-origin
-      Cross-Origin-Embedder-Policy: require-corp
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
