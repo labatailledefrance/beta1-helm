@@ -1,6 +1,7 @@
 # Ingress Traefik : TLS (Let's Encrypt), limites par adresse IP, en-têtes.
 # /ws va au serveur (WebSocket), /tiles/, /assets/ et /publications.json au
-# serveur de données, le reste au client.
+# serveur de données ; le reste est renvoyé au site (le client est une
+# application native, F-04).
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
@@ -11,6 +12,19 @@ spec:
   rateLimit:
     average: {{ .Values.traefik.rateLimit.average }}
     burst: {{ .Values.traefik.rateLimit.burst }}
+---
+# Le reste : vers le site, qui propose le téléchargement du jeu.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: vers-le-site
+  labels:
+    {{- include "game.labels" . | nindent 4 }}
+spec:
+  redirectRegex:
+    regex: ".*"
+    replacement: {{ .Values.site | quote }}
+    permanent: false
 ---
 # /ws : ouvertures de WebSocket (reconnexions comprises).
 apiVersion: traefik.io/v1alpha1
@@ -91,8 +105,8 @@ spec:
       kind: Rule
       middlewares:
         - { name: rate-limit }
-        - { name: security-headers }
+        - { name: vers-le-site }
       services:
-        - { name: client, port: http }
+        - { name: noop@internal, kind: TraefikService }
   tls:
     certResolver: {{ .Values.traefik.certResolver }}
