@@ -44,6 +44,16 @@ datachain:
     requests: { cpu: "4", memory: 8Gi }
     limits: { cpu: "16", memory: 48Gi }
 
+# Météo réelle (A-11) : CronJob qui écrit meteo.bin depuis ARPEGE (image de
+# la chaîne) ; faux : météo calme.
+meteo:
+  actif: true
+  # Quelques minutes après l'heure : les runs paraissent environ 4 h après 0, 6, 12, 18 h UTC.
+  horaire: "17 * * * *"
+  resources:
+    requests: { cpu: 500m, memory: 256Mi }
+    limits: { cpu: "2", memory: 1Gi }
+
 assets:
   image:
     repository: ghcr.io/labatailledefrance/beta1-assets
@@ -84,6 +94,7 @@ stockage:
   sources: 800Gi
   tiles: 200Gi
   assets: 5Gi
+  meteo: 1Gi
 
 # Secret dockerconfigjson pour ghcr.io, tant que les images sont privées.
 imagePullSecret: ""

@@ -4,7 +4,7 @@ Charts Helm de la beta 1 de **La Bataille de France**, publiés en OCI sur `ghcr
 
 | Chart | Contenu |
 |---|---|
-| `game` | Un monde : serveur (StatefulSet à une réplique, volume local), client (nginx), données (Jobs `datachain` et `assets`, PVC gardées, serveur de données nginx), IngressRoute Traefik (TLS Let's Encrypt, rate limits par adresse IP, en-têtes COOP et COEP), débit par adresse IP sur les données (nginx), NetworkPolicies (tout fermé sauf depuis Traefik ; seuls les Jobs sortent, en 443). Images **par digest** uniquement |
+| `game` | Un monde : serveur (StatefulSet à une réplique, volume local), client (nginx), données (Jobs `datachain` et `assets`, PVC gardées, serveur de données nginx), météo réelle (CronJob `meteo`), IngressRoute Traefik (TLS Let's Encrypt, rate limits par adresse IP, en-têtes COOP et COEP), débit par adresse IP sur les données (nginx), NetworkPolicies (tout fermé sauf depuis Traefik ; seuls les Jobs et la météo sortent, en 443). Images **par digest** uniquement |
 
 Une version du chart `game` épingle les images par digest : la monter, c'est remettre le monde à zéro (H-01, H-07).
 
@@ -14,9 +14,10 @@ Les tiles et les assets sont des **publications adressées par leurs entrées** 
 
 | Ressource | Rôle |
 |---|---|
-| PVC `sources`, `tiles`, `assets` | gardées à la désinstallation (`helm.sh/resource-policy: keep`) : régénérer ne retélécharge rien |
+| PVC `sources`, `tiles`, `assets`, `meteo` | gardées à la désinstallation (`helm.sh/resource-policy: keep`) : régénérer ne retélécharge rien |
 | Job `datachain-…` | `datachain` : sources IGN et INSEE → `tiles/<id>/` ; reprise après interruption |
 | Job `assets-…` | `assets publier` : téléchargement et conversion (Blender) → `assets/publications/<id>/` |
+| CronJob `meteo` | toutes les heures, `chaine meteo` (image de la chaîne) : dernier run d'ARPEGE de Météo-France (données ouvertes, sans jeton) → `meteo/meteo.bin`, relu par le serveur (A-11) ; `meteo.actif=false` : météo calme |
 | Deployment `donnees` | nginx (image du client) : `/tiles/<id>/` et `/assets/<id>/` en lecture seule, immuables (`Cache-Control: immutable`, plages HTTP) ; `/publications.json` donne les deux identifiants au client |
 
 Les Jobs ne sont pas des hooks Helm : ils tournent à chaque installation ou mise à jour et sortent aussitôt si leur publication est complète. Le serveur de données et le serveur de jeu attendent, dans un `initContainer`, le marqueur `COMPLET` de leurs publications : à la première installation, le jeu n'est joignable qu'une fois les tiles produites. Seuls les Jobs sortent du cluster : DNS, puis 443 vers Internet (réseaux privés exclus).

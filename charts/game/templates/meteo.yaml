@@ -1,0 +1,44 @@
+# Météo réelle (A-11) : toutes les heures, `chaine meteo` (image de la chaîne)
+# prend le dernier run d'ARPEGE de Météo-France (données ouvertes, sans jeton)
+# et écrit /meteo/meteo.bin (PVC « meteo »), que le serveur relit et ingère à
+# un tick fixé. Seul ce pod et les Jobs de données sortent vers Internet (443).
+# En panne, la dernière prévision reste ; sans fichier, le serveur garde une
+# météo calme.
+{{- if .Values.meteo.actif }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: meteo
+  labels:
+    {{- include "game.labels" . | nindent 4 }}
+    app.kubernetes.io/name: meteo
+spec:
+  schedule: {{ .Values.meteo.horaire | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 2400
+      template:
+        metadata:
+          labels:
+            {{- include "game.labels" . | nindent 12 }}
+            app.kubernetes.io/name: meteo
+        spec:
+          {{- include "game.podSecurity" . | nindent 10 }}
+          restartPolicy: Never
+          containers:
+            - name: meteo
+              image: {{ include "game.image" .Values.datachain }}
+              command: ["/opt/datachain/chaine", "meteo", "--sortie", "/meteo"]
+              {{- include "game.containerSecurity" . | nindent 14 }}
+              resources:
+                {{- toYaml .Values.meteo.resources | nindent 16 }}
+              volumeMounts:
+                - { name: meteo, mountPath: /meteo }
+          volumes:
+            - { name: meteo, persistentVolumeClaim: { claimName: meteo } }
+{{- end }}

@@ -1,5 +1,5 @@
 # Tout est fermé par défaut, entrées comme sorties ; seul Traefik joint les
-# pods ; seuls les Jobs de données sortent (DNS, puis 443 vers Internet). (Une NetworkPolicy ne filtre pas le nœud lui-même, P-26.)
+# pods ; seuls les Jobs de données et la météo sortent (DNS, puis 443 vers Internet). (Une NetworkPolicy ne filtre pas le nœud lui-même, P-26.)
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -28,8 +28,8 @@ spec:
         - { port: 7425 }
         - { port: 8080 }
 ---
-# Jobs de données : DNS du cluster, puis HTTPS vers Internet seulement (IGN,
-# INSEE, hôtes des assets) ; ni le cluster ni les réseaux privés.
+# Jobs de données et météo : DNS du cluster, puis HTTPS vers Internet seulement
+# (IGN, INSEE, hôtes des assets, Météo-France) ; ni le cluster ni les réseaux privés.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -39,7 +39,7 @@ metadata:
 spec:
   podSelector:
     matchExpressions:
-      - { key: app.kubernetes.io/name, operator: In, values: [datachain, assets] }
+      - { key: app.kubernetes.io/name, operator: In, values: [datachain, assets, meteo] }
   policyTypes: [Egress]
   egress:
     - to:
