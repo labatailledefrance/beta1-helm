@@ -1,5 +1,7 @@
 # Nom d'hôte public du jeu.
 host: srv.labatailledefrance.fr
+# Site du jeu (téléchargement du client) : le reste de l'hôte y renvoie.
+site: https://labatailledefrance.fr/
 
 server:
   image:
@@ -16,15 +18,6 @@ server:
   persistence:
     size: 20Gi
     storageClass: local-path
-
-client:
-  image:
-    repository: ghcr.io/labatailledefrance/beta1-client
-    digest: ""
-  replicas: 1
-  resources:
-    requests: { cpu: 50m, memory: 64Mi }
-    limits: { cpu: "1", memory: 256Mi }
 
 # Données du jeu (H-06) : chaque publication est adressée par ses entrées
 # (digest de l'image, zones) ; un Job la produit dans une PVC, le serveur de
@@ -67,9 +60,13 @@ assets:
     requests: { cpu: "1", memory: 1Gi }
     limits: { cpu: "4", memory: 4Gi }
 
-# Serveur de données : nginx (image du client, configuration à part) qui sert
-# /tiles/<id>/ et /assets/<id>/ en immuable, et /publications.json.
+# Serveur de données : nginx (image `donnees` de ce dépôt, configuration
+# montée) qui sert /tiles/<id>/ et /assets/<id>/ en immuable, et
+# /publications.json, au client natif.
 donnees:
+  image:
+    repository: ghcr.io/labatailledefrance/donnees
+    digest: ""
   replicas: 1
   # Débit par adresse IP (C-04, H-05, H-06), posé par nginx (Traefik ne compte
   # que des requêtes) : requêtes simultanées (429 au-delà) et débit de chacune,
@@ -105,8 +102,8 @@ traefik:
   # Namespace de Traefik : seul autorisé à joindre les pods (NetworkPolicy).
   namespace: traefik
   # Rate limits par adresse IP (H-01, H-02, H-05), comptés par Traefik, qui
-  # voit l'adresse réelle (hostPort) ; au-delà : 429. Client (page, wasm) :
-  # requêtes par seconde, rafale.
+  # voit l'adresse réelle (hostPort) ; au-delà : 429. Le reste de l'hôte
+  # (renvoyé au site) : requêtes par seconde, rafale.
   rateLimit:
     average: 50
     burst: 100

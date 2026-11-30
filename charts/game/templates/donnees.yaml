@@ -1,4 +1,4 @@
-# Serveur de données (H-06) : nginx, sur l'image du client (configuration à
+# Serveur de données (H-06) : nginx, image `donnees` (configuration à
 # part), qui sert en lecture seule la publication de tiles et celle des
 # assets. L'identifiant est dans l'URL : contenu immuable, mis en cache sans
 # expiration. /publications.json donne les identifiants courants au client.
@@ -87,7 +87,7 @@ spec:
         {{- include "game.attendre" (dict "racine" . "nom" "assets" "volume" "assets" "point" "/donnees/assets" "fichier" (printf "/donnees/assets/publications/%s/COMPLET" $assets)) | nindent 8 }}
       containers:
         - name: nginx
-          image: {{ include "game.image" .Values.client }}
+          image: {{ include "game.image" .Values.donnees }}
           ports:
             - { name: http, containerPort: 8080 }
           {{- include "game.containerSecurity" . | nindent 10 }}

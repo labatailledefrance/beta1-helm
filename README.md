@@ -4,7 +4,7 @@ Charts Helm de la beta 1 de **La Bataille de France**, publiés en OCI sur `ghcr
 
 | Chart | Contenu |
 |---|---|
-| `game` | Un monde : serveur (StatefulSet à une réplique, volume local), client (nginx), données (Jobs `datachain` et `assets`, PVC gardées, serveur de données nginx), météo réelle (CronJob `meteo`), IngressRoute Traefik (TLS Let's Encrypt, rate limits par adresse IP, en-têtes COOP et COEP), débit par adresse IP sur les données (nginx), NetworkPolicies (tout fermé sauf depuis Traefik ; seuls les Jobs et la météo sortent, en 443). Images **par digest** uniquement |
+| `game` | Un monde : serveur (StatefulSet à une réplique, volume local), données (Jobs `datachain` et `assets`, PVC gardées, serveur de données nginx), météo réelle (CronJob `meteo`), IngressRoute Traefik (TLS Let's Encrypt, rate limits par adresse IP), débit par adresse IP sur les données (nginx), NetworkPolicies (tout fermé sauf depuis Traefik ; seuls les Jobs et la météo sortent, en 443). Images **par digest** uniquement |
 
 Une version du chart `game` épingle les images par digest : la monter, c'est remettre le monde à zéro (H-01, H-07).
 
@@ -18,7 +18,7 @@ Les tiles et les assets sont des **publications adressées par leurs entrées** 
 | Job `datachain-…` | `datachain` : sources IGN et INSEE → `tiles/<id>/` ; reprise après interruption |
 | Job `assets-…` | `assets publier` : téléchargement et conversion (Blender) → `assets/publications/<id>/` |
 | CronJob `meteo` | toutes les heures, `chaine meteo` (image de la chaîne) : dernier run d'ARPEGE de Météo-France (données ouvertes, sans jeton) → `meteo/meteo.bin`, relu par le serveur (A-11) ; `meteo.actif=false` : météo calme |
-| Deployment `donnees` | nginx (image du client) : `/tiles/<id>/` et `/assets/<id>/` en lecture seule, immuables (`Cache-Control: immutable`, plages HTTP) ; `/publications.json` donne les deux identifiants au client |
+| Deployment `donnees` | nginx (image `donnees` de ce dépôt : nginx durci de dhi.io republié sur ghcr.io, le cluster ne s'authentifiant pas à dhi.io ; configuration montée) : `/tiles/<id>/` et `/assets/<id>/` en lecture seule, immuables (`Cache-Control: immutable`, plages HTTP) ; `/publications.json` donne les deux identifiants au client |
 
 Les Jobs ne sont pas des hooks Helm : ils tournent à chaque installation ou mise à jour et sortent aussitôt si leur publication est complète. Le serveur de données et le serveur de jeu attendent, dans un `initContainer`, le marqueur `COMPLET` de leurs publications : à la première installation, le jeu n'est joignable qu'une fois les tiles produites. Seuls les Jobs sortent du cluster : DNS, puis 443 vers Internet (réseaux privés exclus).
 
@@ -32,7 +32,7 @@ Traefik voit l'adresse réelle des clients (hostPort) et compte les requêtes ; 
 |---|---|
 | `/ws` | 1 ouverture de WebSocket par seconde (rafale de 5), 4 WebSockets simultanés ; les messages sont bornés par le serveur de jeu |
 | `/tiles/`, `/assets/`, `/publications.json` | 20 requêtes par seconde (rafale de 120) |
-| client (page, wasm) | 50 requêtes par seconde (rafale de 100) |
+| le reste (renvoyé au site, `site`) | 50 requêtes par seconde (rafale de 100) |
 
 Traefik ne limite pas les octets : le nginx du serveur de données le fait, sur l'adresse du client qu'il lit dans le `X-Forwarded-For` de Traefik (seul à le joindre, NetworkPolicy ; `donnees.reseauPods`). 16 requêtes simultanées par adresse IP (429 au-delà), 1 Mo/s chacune : 16 Mo/s au plus par adresse IP (`donnees.limites`). Le client garde 16 requêtes en vol au plus et se met en repli sur un 429 (beta1-client).
 
@@ -46,24 +46,26 @@ Le cluster n'a pas de contrôle d'admission : la signature du chart et des image
 ISSUER=https://token.actions.githubusercontent.com
 CHART_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/chart\.yml@.+$'
 IMAGE_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/image\.yml@.+$'
-VERSION=0.4.0
+VERSION=0.6.0
 SERVER=sha256:…      # digests publiés par la CI de chaque dépôt
-CLIENT=sha256:…
+DONNEES=sha256:…
 DATACHAIN=sha256:…
 ASSETS=sha256:…
 
 cosign verify ghcr.io/labatailledefrance/charts/game:$VERSION --certificate-identity-regexp "$CHART_ID" --certificate-oidc-issuer "$ISSUER"
-for i in beta1-server@$SERVER beta1-client@$CLIENT beta1-datachain@$DATACHAIN beta1-assets@$ASSETS; do
+for i in beta1-server@$SERVER donnees@$DONNEES beta1-datachain@$DATACHAIN beta1-assets@$ASSETS; do
   cosign verify ghcr.io/labatailledefrance/$i --certificate-identity-regexp "$IMAGE_ID" --certificate-oidc-issuer "$ISSUER"
 done
 
 helm upgrade --install game oci://ghcr.io/labatailledefrance/charts/game --version $VERSION \
   -n labatailledefrance --create-namespace \
-  --set server.image.digest=$SERVER --set client.image.digest=$CLIENT \
+  --set server.image.digest=$SERVER --set donnees.image.digest=$DONNEES \
   --set datachain.image.digest=$DATACHAIN --set assets.image.digest=$ASSETS
 ```
 
 Sur srv, `KUBECONFIG=/etc/rancher/k3s/k3s.yaml`. Une mise à jour remet le monde à zéro.
+
+Si le protocole change (fingerprint de `beta1-common`), publier en même temps une **release du client** (tag `v*` de [beta1-client](https://github.com/labatailledefrance/beta1-client)) : les anciens clients affichent « Nouvelle version du jeu ».
 
 Chart et images sont publics sur ghcr.io : ni connexion ni secret de tirage.
 
