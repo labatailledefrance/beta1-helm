@@ -14,7 +14,7 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "game.labels" . | nindent 8 }}
+        {{- include "game.podLabels" . | nindent 8 }}
         app.kubernetes.io/name: server
     spec:
       {{- include "game.podSecurity" . | nindent 6 }}

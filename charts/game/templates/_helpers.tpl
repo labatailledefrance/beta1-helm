@@ -5,6 +5,17 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
 {{- end -}}
 
+{{/*
+Labels des pods : sans la version du chart. Elle changerait le gabarit du
+pod à chaque version, donc redémarrerait le serveur et remettrait le monde à
+zéro (H-01) même sans changement de son image.
+*/}}
+{{- define "game.podLabels" -}}
+app.kubernetes.io/part-of: la-bataille-de-france
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+{{- end -}}
+
 {{- define "game.image" -}}
 {{- $d := required "le digest de l'image est obligatoire (sha256:…)" .image.digest -}}
 {{- if not (regexMatch "^sha256:[0-9a-f]{64}$" $d) -}}
