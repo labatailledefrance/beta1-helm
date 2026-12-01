@@ -49,9 +49,10 @@ template:
           {{- toYaml $r.Values.assets.resources | nindent 10 }}
         volumeMounts:
           - { name: assets, mountPath: /donnees }
-          # HOME de Blender.
+          # HOME de Blender, caches des simulations Mantaflow et images des planches d'effets.
           - { name: tmp, mountPath: /tmp }
     volumes:
       - { name: assets, persistentVolumeClaim: { claimName: assets } }
-      - { name: tmp, emptyDir: { sizeLimit: 2Gi } }
+      # Les planches d'effets (effets.py) cuisent deux simulations : environ 2 Gio au pic.
+      - { name: tmp, emptyDir: { sizeLimit: 8Gi } }
 {{- end -}}
