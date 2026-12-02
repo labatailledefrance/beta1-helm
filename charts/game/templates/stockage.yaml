@@ -1,8 +1,13 @@
 # Volumes des données (H-06), gardés à la désinstallation : régénérer les tiles
 # ne retélécharge pas les sources. Avec stockage.noeud, local-path les crée dès
 # l'installation (sinon au premier pod qui les monte).
+# La PVC « mods » (F-03) n'existe que si un mod autre que `base` est listé.
 {{- $v := .Values.stockage }}
-{{- range $nom, $taille := dict "sources" $v.sources "tiles" $v.tiles "assets" $v.assets "meteo" $v.meteo }}
+{{- $volumes := dict "sources" $v.sources "tiles" $v.tiles "assets" $v.assets "meteo" $v.meteo }}
+{{- if include "game.mods.operateur" . | fromJsonArray }}
+{{- $_ := set $volumes "mods" $v.mods }}
+{{- end }}
+{{- range $nom, $taille := $volumes }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
