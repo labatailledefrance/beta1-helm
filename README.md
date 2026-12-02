@@ -8,6 +8,8 @@ Charts Helm de la beta 1 de **La Bataille de France**, publiés en OCI sur `ghcr
 
 Une version du chart `game` épingle les images par digest : la monter, c'est remettre le monde à zéro (H-01, H-07).
 
+Instantanés du monde (A-13) : le serveur en écrit un toutes les 5 min dans `/state/instantanes` (volume du StatefulSet, `SAUVEGARDES`), les 3 derniers gardés, et reprend au démarrage le plus récent qui soit de ce monde (même catalogue, mêmes tiles, même version du serveur). Un pod redémarré (plantage, nœud redémarré) reprend donc la partie, à 5 min près ; une nouvelle version du serveur repart de zéro.
+
 ## Données (H-06)
 
 Les tiles et les assets sont des **publications adressées par leurs entrées** ([H-06](https://github.com/labatailledefrance/documentation/blob/main/OPEN-PROBLEMS.md#h-06--diffusion-des-tiles)) : leur identifiant est un hash du digest de l'image qui les produit (et des zones, pour les tiles). Le chart connaît donc le dossier à servir avant qu'il existe.

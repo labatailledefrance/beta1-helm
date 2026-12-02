@@ -55,6 +55,9 @@ spec:
             - { name: TILES, value: {{ printf "/tiles/%s" $tiles | quote }} }
             # Prévisions météo (A-11) : relues quand elles changent ; absentes, météo calme.
             - { name: METEO, value: /meteo/meteo.bin }
+            # Instantanés du monde toutes les 5 min (A-13), sur le volume du pod : le serveur
+            # reprend au démarrage le plus récent de ce monde (même catalogue, tiles, serveur).
+            - { name: SAUVEGARDES, value: /state/instantanes }
           volumeMounts:
             - { name: state, mountPath: /state }
             - { name: tiles, mountPath: /tiles, readOnly: true }
