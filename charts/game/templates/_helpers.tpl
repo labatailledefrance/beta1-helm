@@ -35,6 +35,25 @@ digest de l'image fixe le manifeste et le code ; les zones, l'étendue. */}}
 {{- include "game.image" .Values.assets | sha256sum | trunc 16 -}}
 {{- end -}}
 
+{{/* Mods de l'opérateur (F-03) : ceux de mods.liste sauf `base`, livré dans
+l'image du serveur ; rendus en JSON (fromJsonArray). La liste est vérifiée
+ici (identifiants de beta1-common, doublons) : un identifiant sert de subPath. */}}
+{{- define "game.mods.operateur" -}}
+{{- $liste := .Values.mods.liste -}}
+{{- if not $liste -}}
+{{- fail "mods.liste : au moins un mod (base pour la partie officielle)" -}}
+{{- end -}}
+{{- range $liste -}}
+{{- if not (regexMatch "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" .) -}}
+{{- fail (printf "mods.liste : identifiant invalide « %s » (minuscules ASCII, chiffres et tirets)" .) -}}
+{{- end -}}
+{{- end -}}
+{{- if ne (len (uniq $liste)) (len $liste) -}}
+{{- fail (printf "mods.liste : mod listé deux fois (%s)" (join ", " $liste)) -}}
+{{- end -}}
+{{- without $liste "base" | toJson -}}
+{{- end -}}
+
 {{/* Attente d'une publication complète (initContainer) : `assets attendre`. */}}
 {{- define "game.attendre" -}}
 - name: attendre-{{ .nom }}

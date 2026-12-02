@@ -19,6 +19,14 @@ server:
     size: 20Gi
     storageClass: local-path
 
+# Mods chargés par le serveur (F-03), dans l'ordre déclaré (le serveur fait
+# passer les dépendances avant). `base` est livré dans l'image du serveur ;
+# les autres viennent de la PVC « mods », un dossier par mod (README). La
+# partie officielle ne charge que `base`. Changer la liste change le
+# catalogue : le serveur redémarre et le monde repart de zéro (H-01).
+mods:
+  liste: [base]
+
 # Données du jeu (H-06) : chaque publication est adressée par ses entrées
 # (digest de l'image, zones) ; un Job la produit dans une PVC, le serveur de
 # données la sert en lecture seule. Le Job ne refait rien si elle existe.
@@ -92,6 +100,8 @@ stockage:
   tiles: 200Gi
   assets: 5Gi
   meteo: 1Gi
+  # Créée seulement si mods.liste contient un autre mod que `base`.
+  mods: 1Gi
 
 # Secret dockerconfigjson pour ghcr.io, tant que les images sont privées.
 imagePullSecret: ""

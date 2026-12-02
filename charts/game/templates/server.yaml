@@ -20,13 +20,28 @@ spec:
       {{- include "game.podSecurity" . | nindent 6 }}
       terminationGracePeriodSeconds: 30
       # Le serveur lit les tiles (H-06) : il attend une publication complète.
+      # Il attend aussi chaque mod de l'opérateur (F-03) : son dossier dans la
+      # PVC « mods », copié à part puis renommé (README), contient mod.toml.
       {{- $tiles := include "game.publication.tiles" . }}
+      {{- $mods := include "game.mods.operateur" . | fromJsonArray }}
       initContainers:
         {{- include "game.attendre" (dict "racine" . "nom" "tiles" "volume" "tiles" "point" "/tiles" "fichier" (printf "/tiles/%s/COMPLET" $tiles)) | nindent 8 }}
+        {{- range $i, $id := $mods }}
+        {{- include "game.attendre" (dict "racine" $ "nom" (printf "mod-%d" $i) "volume" "mods" "point" "/operateur" "fichier" (printf "/operateur/%s/mod.toml" $id)) | nindent 8 }}
+        {{- end }}
       containers:
         - name: server
           image: {{ include "game.image" .Values.server }}
-          args: ["--listen", "0.0.0.0:7425", "--threads", {{ .Values.server.threads | quote }}]
+          args:
+            - --listen
+            - 0.0.0.0:7425
+            - --threads
+            - {{ .Values.server.threads | quote }}
+            {{- /* Liste par défaut (base seul) : rien d'ajouté, le gabarit du pod ne change pas (H-01). */}}
+            {{- if ne (toJson .Values.mods.liste) (toJson (list "base")) }}
+            - --mod
+            - {{ join "," .Values.mods.liste | quote }}
+            {{- end }}
           ports:
             - { name: ws, containerPort: 7425 }
           {{- include "game.containerSecurity" . | nindent 10 }}
@@ -44,9 +59,17 @@ spec:
             - { name: state, mountPath: /state }
             - { name: tiles, mountPath: /tiles, readOnly: true }
             - { name: meteo, mountPath: /meteo, readOnly: true }
+            # Chaque mod de l'opérateur à côté de /mods/base, dans l'image
+            # (MODS=/mods) : un sous-dossier de la PVC par mod listé.
+            {{- range $mods }}
+            - { name: mods, mountPath: /mods/{{ . }}, subPath: {{ . }}, readOnly: true }
+            {{- end }}
       volumes:
         - { name: tiles, persistentVolumeClaim: { claimName: tiles, readOnly: true } }
         - { name: meteo, persistentVolumeClaim: { claimName: meteo, readOnly: true } }
+        {{- if $mods }}
+        - { name: mods, persistentVolumeClaim: { claimName: mods, readOnly: true } }
+        {{- end }}
   volumeClaimTemplates:
     - metadata: { name: state }
       spec:
