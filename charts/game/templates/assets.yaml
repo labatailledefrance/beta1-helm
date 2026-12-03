@@ -28,6 +28,7 @@ template:
   spec:
     {{- include "game.podSecurity" $r | nindent 4 }}
     restartPolicy: Never
+    {{- include "game.attenteFiltrage" $r | nindent 4 }}
     containers:
       - name: assets
         image: {{ include "game.image" $r.Values.assets }}
