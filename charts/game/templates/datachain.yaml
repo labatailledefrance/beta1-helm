@@ -47,6 +47,9 @@ template:
           - --zones
           - {{ join "," . | quote }}
           {{- end }}
+          {{- if not $r.Values.datachain.marees }}
+          - --sans-marees
+          {{- end }}
         {{- include "game.containerSecurity" $r | nindent 8 }}
         resources:
           {{- toYaml $r.Values.datachain.resources | nindent 10 }}

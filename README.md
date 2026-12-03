@@ -12,7 +12,7 @@ charts/game/
   templates/
     server.yaml            serveur de jeu (StatefulSet à une réplique, Service)
     donnees.yaml           serveur de données nginx : /tiles/, /assets/, /publications.json
-    datachain.yaml         Job qui produit les tiles depuis les données de l'IGN et de l'INSEE
+    datachain.yaml         Job qui produit les tiles depuis les données de l'IGN, de l'INSEE et de FES2022
     assets.yaml            Job qui télécharge, vérifie et convertit les assets
     meteo.yaml             CronJob de la météo réelle (Météo-France)
     stockage.yaml          volumes des données, gardés à la désinstallation
@@ -35,6 +35,7 @@ filtrage/                  image `filtrage` : attend que les NetworkPolicies s'a
 | `server.persistence.size` | volume du serveur (instantanés du monde) | `20Gi` |
 | `mods.liste` | mods chargés, dans l'ordre ; `base` est dans l'image du serveur, les autres sont des dossiers de la PVC `mods` | `[base]` |
 | `datachain.zones` | départements à produire (`D029`, `D974`…) et `FRANCE` (sources nationales) ; vide : France entière | `[]` |
+| `datachain.marees` | marées calculées depuis FES2022, à déposer dans la PVC `sources` (voir « Marées ») ; `false` : mer à son niveau moyen | `true` |
 | `datachain.suspendu`, `assets.suspendu` | Job créé à l'arrêt, par exemple pour copier des sources déjà téléchargées dans sa PVC | `false` |
 | `assets.sketchfabSecret` | Secret (clé `token`) d'un jeton Sketchfab ; vide : les modèles Sketchfab doivent être copiés | `""` |
 | `meteo.actif` | météo réelle ; `false` : météo calme | `true` |
@@ -58,7 +59,7 @@ Vérifier la signature du chart et des images **avant** l'installation, avec **c
 ISSUER=https://token.actions.githubusercontent.com
 CHART_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/chart\.yml@.+$'
 IMAGE_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/image\.yml@.+$'
-VERSION=0.8.0
+VERSION=0.9.0
 SERVER=sha256:…      # digests publiés par la CI de chaque dépôt
 DONNEES=sha256:…
 DATACHAIN=sha256:…
@@ -78,6 +79,18 @@ helm upgrade --install game oci://ghcr.io/labatailledefrance/charts/game --versi
 ```
 
 À la première installation, le Job `datachain` télécharge les sources et produit les tiles : le jeu n'est joignable qu'une fois les tiles prêtes. Pour essayer, `--set 'datachain.zones={D029,FRANCE}'` limite la chaîne au Finistère et aux sources nationales. Un serveur redémarré reprend le monde à son dernier instantané ; une nouvelle image du serveur ou un changement de sa configuration (dont `mods.liste`) le remet à zéro.
+
+### Marées
+
+Les constantes de marée de FES2022 ne se téléchargent qu'avec un compte AVISO+ : le Job `datachain` ne les télécharge pas, il les vérifie (taille, SHA-256) dans la PVC `sources`, sous `FES2022B_OCEAN_TIDE_EXTRAPOLATED/`, fichiers `.nc.xz` tels que servis par AVISO+ ([beta1-datachain](https://github.com/labatailledefrance/beta1-datachain)). Les y déposer une fois, avant la publication ; sans eux, `--set datachain.marees=false`. Avec `local-path`, depuis le nœud qui porte la PVC (`lftp` ouvre huit connexions : AVISO+ limite le débit de chacune) :
+
+```
+PV=$(kubectl -n labatailledefrance get pvc sources -o jsonpath='{.spec.volumeName}')
+DIR=$(kubectl get pv "$PV" -o jsonpath='{.spec.hostPath.path}{.spec.local.path}')/FES2022B_OCEAN_TIDE_EXTRAPOLATED
+sudo lftp -u 'adresse@du.compte' sftp://ftp-access.aviso.altimetry.fr:2221 -e "mirror --parallel=8 --continue \
+  --include-glob '*_fes2022.nc.xz' /auxiliary/tide_model/fes2022b/ocean_tide_extrapolated $DIR; bye"
+sudo chown -R 65532:65532 "$DIR"
+```
 
 ## Compilation
 

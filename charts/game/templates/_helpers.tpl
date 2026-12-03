@@ -25,10 +25,15 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
 
 {{/* Identifiants des publications, adressées par leurs entrées (H-06) : le
-digest de l'image fixe le manifeste et le code ; les zones, l'étendue. */}}
+digest de l'image fixe le manifeste et le code ; les zones, l'étendue ; sans
+marées, c'est une autre publication. */}}
 {{- define "game.publication.tiles" -}}
 {{- $d := include "game.image" .Values.datachain -}}
-{{- printf "%s|%s" $d (join "," .Values.datachain.zones) | sha256sum | trunc 16 -}}
+{{- $cle := printf "%s|%s" $d (join "," .Values.datachain.zones) -}}
+{{- if not .Values.datachain.marees -}}
+{{- $cle = printf "%s|sans-marees" $cle -}}
+{{- end -}}
+{{- $cle | sha256sum | trunc 16 -}}
 {{- end -}}
 
 {{- define "game.publication.assets" -}}

@@ -36,6 +36,10 @@ datachain:
     digest: ""
   # Départements (D029, D974…) ou FRANCE ; vide = France entière.
   zones: []
+  # Marées : les fichiers de FES2022 doivent être dans la PVC « sources »
+  # (compte AVISO+, README) ; faux : publication sans marées (mer à son niveau
+  # moyen), une autre publication.
+  marees: true
   processus: 2
   threads: 8
   # Vrai : Job créé à l'arrêt (spec.suspend), par exemple pour copier les
