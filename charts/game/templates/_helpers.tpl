@@ -86,6 +86,24 @@ imagePullSecrets:
 {{- end }}
 {{- end -}}
 
+{{/*
+Attente du filtrage (H-06) : initContainer des pods qui sortent du cluster.
+kube-router ne filtre un pod neuf qu'après quelques dixièmes de seconde ; le
+conteneur du Job ne démarre qu'une fois la NetworkPolicy appliquée.
+*/}}
+{{- define "game.attenteFiltrage" -}}
+{{- if .Values.filtrage.actif -}}
+initContainers:
+  - name: attente-filtrage
+    image: {{ include "game.image" .Values.filtrage }}
+    env:
+      - { name: DELAI, value: {{ .Values.filtrage.delai | quote }} }
+    {{- include "game.containerSecurity" . | nindent 4 }}
+    resources:
+      requests: { cpu: 10m, memory: 8Mi }
+      limits: { cpu: 100m, memory: 32Mi }
+{{- end }}
+{{- end -}}
 {{- define "game.containerSecurity" -}}
 securityContext:
   allowPrivilegeEscalation: false

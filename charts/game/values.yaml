@@ -45,6 +45,17 @@ datachain:
     requests: { cpu: "4", memory: 8Gi }
     limits: { cpu: "16", memory: 48Gi }
 
+# Attente du filtrage (H-06) : initContainer des Jobs datachain et assets et
+# du CronJob meteo, qui attend que leur NetworkPolicy soit appliquée
+# (kube-router : 0,1 à 0,5 s mesurées sur srv) ; en erreur après `delai`
+# secondes. Image `filtrage` de ce dépôt (busybox de dhi.io republiée).
+filtrage:
+  actif: true
+  image:
+    repository: ghcr.io/labatailledefrance/filtrage
+    digest: ""
+  delai: 60
+
 # Météo réelle (A-11) : CronJob qui écrit meteo.bin depuis ARPEGE (image de
 # la chaîne) ; faux : météo calme.
 meteo:

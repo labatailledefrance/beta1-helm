@@ -22,7 +22,7 @@ Les tiles et les assets sont des **publications adressées par leurs entrées** 
 | CronJob `meteo` | toutes les heures, `chaine meteo` (image de la chaîne) : dernier run d'ARPEGE de Météo-France (données ouvertes, sans jeton) → `meteo/meteo.bin`, relu par le serveur (A-11) ; `meteo.actif=false` : météo calme |
 | Deployment `donnees` | nginx (image `donnees` de ce dépôt : nginx durci de dhi.io republié sur ghcr.io, le cluster ne s'authentifiant pas à dhi.io ; configuration montée) : `/tiles/<id>/` et `/assets/<id>/` en lecture seule, immuables (`Cache-Control: immutable`, plages HTTP) ; `/publications.json` donne les deux identifiants au client |
 
-Les Jobs ne sont pas des hooks Helm : ils tournent à chaque installation ou mise à jour et sortent aussitôt si leur publication est complète. Le serveur de données et le serveur de jeu attendent, dans un `initContainer`, le marqueur `COMPLET` de leurs publications : à la première installation, le jeu n'est joignable qu'une fois les tiles produites. Seuls les Jobs `datachain` et `assets` et le CronJob `meteo` sortent du cluster : DNS, puis 443 vers Internet (réseaux privés exclus). kube-router, qui applique les NetworkPolicies dans k3s, ne filtre un pod neuf qu'après quelques secondes (H-06).
+Les Jobs ne sont pas des hooks Helm : ils tournent à chaque installation ou mise à jour et sortent aussitôt si leur publication est complète. Le serveur de données et le serveur de jeu attendent, dans un `initContainer`, le marqueur `COMPLET` de leurs publications : à la première installation, le jeu n'est joignable qu'une fois les tiles produites. Seuls les Jobs `datachain` et `assets` et le CronJob `meteo` sortent du cluster : DNS, puis 443 vers Internet (réseaux privés exclus). kube-router, qui applique les NetworkPolicies dans k3s, ne filtre un pod neuf qu'après un court délai (0,1 à 0,5 s mesurées sur srv le 2026-12-03) : ces trois pods commencent donc par un `initContainer` `attente-filtrage` (image `filtrage` de ce dépôt, busybox de dhi.io), qui attend que l'API Kubernetes, interdite aux Jobs, cesse de répondre, et sort en erreur après `filtrage.delai` secondes ; `filtrage.actif=false` le retire (H-06).
 
 `datachain.zones` limite la chaîne à quelques départements (`[D029, FRANCE]`) ; vide, c'est la France entière.
 
@@ -67,21 +67,23 @@ Le cluster n'a pas de contrôle d'admission : la signature du chart et des image
 ISSUER=https://token.actions.githubusercontent.com
 CHART_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/chart\.yml@.+$'
 IMAGE_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/image\.yml@.+$'
-VERSION=0.7.0
+VERSION=0.8.0
 SERVER=sha256:…      # digests publiés par la CI de chaque dépôt
 DONNEES=sha256:…
 DATACHAIN=sha256:…
 ASSETS=sha256:…
+FILTRAGE=sha256:…    # image filtrage de ce dépôt
 
 cosign verify ghcr.io/labatailledefrance/charts/game:$VERSION --certificate-identity-regexp "$CHART_ID" --certificate-oidc-issuer "$ISSUER"
-for i in beta1-server@$SERVER donnees@$DONNEES beta1-datachain@$DATACHAIN beta1-assets@$ASSETS; do
+for i in beta1-server@$SERVER donnees@$DONNEES beta1-datachain@$DATACHAIN beta1-assets@$ASSETS filtrage@$FILTRAGE; do
   cosign verify ghcr.io/labatailledefrance/$i --certificate-identity-regexp "$IMAGE_ID" --certificate-oidc-issuer "$ISSUER"
 done
 
 helm upgrade --install game oci://ghcr.io/labatailledefrance/charts/game --version $VERSION \
   -n labatailledefrance --create-namespace \
   --set server.image.digest=$SERVER --set donnees.image.digest=$DONNEES \
-  --set datachain.image.digest=$DATACHAIN --set assets.image.digest=$ASSETS
+  --set datachain.image.digest=$DATACHAIN --set assets.image.digest=$ASSETS \
+  --set filtrage.image.digest=$FILTRAGE
 ```
 
 Sur srv, `KUBECONFIG=/etc/rancher/k3s/k3s.yaml`. Une mise à jour remet le monde à zéro.
