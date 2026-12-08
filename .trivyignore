@@ -8,3 +8,9 @@
 #   CVE-AAAA-NNNNN exp:AAAA-MM-JJ
 #
 # Pour une règle de configuration, son identifiant (AVD-KSV-0001, DS002…).
+
+# OpenSSL 3.5.9 de l'image de base dhi.io/nginx : déni de service sur QUIC, corrigé
+# en 3.5.10 (Debian), pas encore dans l'image de dhi.io. nginx sert en HTTP simple
+# derrière Traefik, sans HTTP/3 ni QUIC.
+CVE-2026-107494 exp:2026-12-22
+CVE-2026-124709 exp:2026-12-22
