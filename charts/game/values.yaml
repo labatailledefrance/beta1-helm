@@ -9,6 +9,9 @@ server:
     # Digest obligatoire (sha256:…) : jamais de tag mobile.
     digest: ""
   threads: 16
+  # Scénario du mod joué (F-03) : `officiel` pour la partie officielle ; le
+  # changer remet le monde à zéro (H-01).
+  scenario: officiel
   # Réseau routier de la France en mémoire (graphe, CCH, une métrique par classe
   # d'itinéraire) : 9,2 Go au pic, mesurés sur srv le 2026-11-28 (A-07).
   resources:

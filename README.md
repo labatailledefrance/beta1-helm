@@ -33,6 +33,7 @@ filtrage/                  image `filtrage` : attend que les NetworkPolicies s'a
 | `server.image.digest`, `donnees.image.digest`, `datachain.image.digest`, `assets.image.digest`, `filtrage.image.digest` | digests des images (`sha256:…`), obligatoires : jamais de tag | `""` |
 | `server.threads` | threads de la simulation | `16` |
 | `server.persistence.size` | volume du serveur (instantanés du monde) | `20Gi` |
+| `server.scenario` | scénario joué, parmi ceux des mods chargés (`officiel`, `vitrine`, `roscanvel` pour `base`) ; le changer remet le monde à zéro | `officiel` |
 | `mods.liste` | mods chargés, dans l'ordre ; `base` est dans l'image du serveur, les autres sont des dossiers de la PVC `mods` | `[base]` |
 | `datachain.zones` | départements à produire (`D029`, `D974`…) et `FRANCE` (sources nationales) ; vide : France entière | `[]` |
 | `datachain.marees` | marées calculées depuis FES2022, à déposer dans la PVC `sources` (voir « Marées ») ; `false` : mer à son niveau moyen | `true` |
@@ -59,7 +60,7 @@ Vérifier la signature du chart et des images **avant** l'installation, avec **c
 ISSUER=https://token.actions.githubusercontent.com
 CHART_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/chart\.yml@.+$'
 IMAGE_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/image\.yml@.+$'
-VERSION=0.9.0
+VERSION=0.10.0
 SERVER=sha256:…      # digests publiés par la CI de chaque dépôt
 DONNEES=sha256:…
 DATACHAIN=sha256:…
@@ -78,7 +79,7 @@ helm upgrade --install game oci://ghcr.io/labatailledefrance/charts/game --versi
   --set filtrage.image.digest=$FILTRAGE
 ```
 
-À la première installation, le Job `datachain` télécharge les sources et produit les tiles : le jeu n'est joignable qu'une fois les tiles prêtes. Pour essayer, `--set 'datachain.zones={D029,FRANCE}'` limite la chaîne au Finistère et aux sources nationales. Un serveur redémarré reprend le monde à son dernier instantané ; une nouvelle image du serveur ou un changement de sa configuration (dont `mods.liste`) le remet à zéro.
+À la première installation, le Job `datachain` télécharge les sources et produit les tiles : le jeu n'est joignable qu'une fois les tiles prêtes. Pour essayer, `--set 'datachain.zones={D029,FRANCE}'` limite la chaîne au Finistère et aux sources nationales. Un serveur redémarré reprend le monde à son dernier instantané ; une nouvelle image du serveur ou un changement de sa configuration (dont `mods.liste` et `server.scenario`) le remet à zéro.
 
 ### Marées
 
