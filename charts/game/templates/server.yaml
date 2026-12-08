@@ -42,6 +42,11 @@ spec:
             - --mod
             - {{ join "," .Values.mods.liste | quote }}
             {{- end }}
+            {{- /* Scénario officiel par défaut : rien d'ajouté, le gabarit du pod ne change pas (H-01). */}}
+            {{- if ne .Values.server.scenario "officiel" }}
+            - --scenario
+            - {{ .Values.server.scenario | quote }}
+            {{- end }}
           ports:
             - { name: ws, containerPort: 7425 }
           {{- include "game.containerSecurity" . | nindent 10 }}
