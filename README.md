@@ -47,7 +47,7 @@ filtrage/                  image `filtrage` : attend que les NetworkPolicies s'a
 | `stockage.storageClass`, `stockage.noeud` | classe de stockage des PVC ; nœud où les créer dès l'installation (vide : au premier pod) | `local-path`, `""` |
 | `stockage.sources`, `.tiles`, `.assets`, `.meteo`, `.mods` | tailles des PVC | `800Gi`, `200Gi`, `5Gi`, `1Gi`, `1Gi` |
 | `traefik.entryPoint`, `traefik.certResolver`, `traefik.namespace` | point d'entrée, résolveur de certificats et namespace de Traefik | `websecure`, `letsencrypt`, `traefik` |
-| `traefik.rateLimit`, `traefik.rateLimitWs`, `traefik.rateLimitEtat`, `traefik.rateLimitDonnees` | requêtes par adresse IP : reste de l'hôte, `/ws`, `/etat`, données | voir `values.yaml` |
+| `traefik.rateLimit`, `traefik.rateLimitWs`, `traefik.rateLimitEtat`, `traefik.rateLimitDonnees` | requêtes par adresse IP : reste de l'hôte, `/ws`, `/etat` et `/catalogue`, données | voir `values.yaml` |
 | `*.resources` | CPU et mémoire de chaque composant | voir `values.yaml` |
 
 ## Installer

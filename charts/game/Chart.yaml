@@ -2,10 +2,10 @@ apiVersion: v2
 name: game
 description: La Bataille de France, beta 1 — serveur de simulation, données (tiles, assets) et ingress d'un monde ; le client est natif.
 type: application
-version: 0.11.0
+version: 0.12.0
 # Les digests des images sont des valeurs : seul un changement de l'image du
 # serveur (ou de sa configuration) remet le monde à zéro (H-01, H-07).
-appVersion: "0.11.0"
+appVersion: "0.12.0"
 home: https://labatailledefrance.fr
 sources:
   - https://github.com/labatailledefrance/beta1-helm

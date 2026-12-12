@@ -142,7 +142,7 @@ traefik:
     average: 1
     burst: 5
     inFlight: 4
-  # /etat : état du serveur lu par le menu du client (H-01), à l'ouverture du menu
+  # /etat et /catalogue : lus par le menu du client (H-01, F-04), à l'ouverture du menu
   # et de la liste des serveurs, et sur Rafraîchir ; requêtes par seconde, rafale.
   rateLimitEtat:
     average: 2
