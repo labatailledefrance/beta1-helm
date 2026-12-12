@@ -142,6 +142,11 @@ traefik:
     average: 1
     burst: 5
     inFlight: 4
+  # /etat : état du serveur lu par le menu du client (H-01), à l'ouverture du menu
+  # et de la liste des serveurs, et sur Rafraîchir ; requêtes par seconde, rafale.
+  rateLimitEtat:
+    average: 2
+    burst: 10
   # Données (tiles, assets) : le client regroupe ses plages et en garde 16 en
   # vol au plus ; environ 60 requêtes au démarrage, quelques-unes par seconde
   # ensuite (H-06).
