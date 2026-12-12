@@ -1,5 +1,6 @@
 # Ingress Traefik : TLS (Let's Encrypt), limites par adresse IP, en-têtes.
-# /ws et /etat vont au serveur (WebSocket ; état lu par le menu du client), /tiles/,
+# /ws, /etat et /catalogue vont au serveur (WebSocket ; état, catalogue et affichage lus
+# par le menu du client), /tiles/,
 # /assets/ et /publications.json au
 # serveur de données ; le reste est renvoyé au site (le client est une
 # application native, F-04).
@@ -39,8 +40,9 @@ spec:
     average: {{ .Values.traefik.rateLimitWs.average }}
     burst: {{ .Values.traefik.rateLimitWs.burst }}
 ---
-# /etat : l'état du serveur (empreinte du protocole, joueurs, scénario), lu par le menu
-# du client sans rejoindre la partie (H-01) : à l'ouverture et sur Rafraîchir.
+# /etat et /catalogue : l'état du serveur (empreinte du protocole, joueurs, scénario), et
+# le catalogue et l'affichage de la scène du fond, lus par le menu du client sans
+# rejoindre la partie (H-01, F-04) : à l'ouverture et sur Rafraîchir.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
@@ -105,7 +107,7 @@ spec:
         - { name: in-flight-limit }
       services:
         - { name: server, port: ws }
-    - match: Host(`{{ .Values.host }}`) && Path(`/etat`)
+    - match: Host(`{{ .Values.host }}`) && (Path(`/etat`) || Path(`/catalogue`))
       kind: Rule
       middlewares:
         - { name: rate-limit-etat }
