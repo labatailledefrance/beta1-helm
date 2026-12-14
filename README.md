@@ -32,7 +32,7 @@ filtrage/                  image `filtrage` : attend que les NetworkPolicies s'a
 | `site` | adresse vers laquelle renvoie le reste de l'hôte | `https://labatailledefrance.fr/` |
 | `server.image.digest`, `donnees.image.digest`, `datachain.image.digest`, `assets.image.digest`, `filtrage.image.digest` | digests des images (`sha256:…`), obligatoires : jamais de tag | `""` |
 | `server.threads` | threads de la simulation | `16` |
-| `server.persistence.size` | volume du serveur (instantanés du monde) | `20Gi` |
+| `server.persistence.size` | volume du serveur (instantanés du monde, archives des mondes finis à vider par l'opérateur) | `20Gi` |
 | `server.scenario` | scénario joué, parmi ceux des mods chargés (`officiel`, `vitrine`, `roscanvel` pour `base`) ; le changer remet le monde à zéro | `officiel` |
 | `mods.liste` | mods chargés, dans l'ordre ; `base` est dans l'image du serveur, les autres sont des dossiers de la PVC `mods` | `[base]` |
 | `datachain.zones` | départements à produire (`D029`, `D974`…) et `FRANCE` (sources nationales) ; vide : France entière | `[]` |
@@ -79,7 +79,7 @@ helm upgrade --install game oci://ghcr.io/labatailledefrance/charts/game --versi
   --set filtrage.image.digest=$FILTRAGE
 ```
 
-À la première installation, le Job `datachain` télécharge les sources et produit les tiles : le jeu n'est joignable qu'une fois les tiles prêtes. Pour essayer, `--set 'datachain.zones={D029,FRANCE}'` limite la chaîne au Finistère et aux sources nationales. Un serveur redémarré reprend le monde à son dernier instantané ; une nouvelle image du serveur ou un changement de sa configuration (dont `mods.liste` et `server.scenario`) le remet à zéro.
+À la première installation, le Job `datachain` télécharge les sources et produit les tiles : le jeu n'est joignable qu'une fois les tiles prêtes. Pour essayer, `--set 'datachain.zones={D029,FRANCE}'` limite la chaîne au Finistère et aux sources nationales. Un serveur redémarré reprend le monde à son dernier instantané ; une nouvelle image du serveur ou un changement de sa configuration (dont `mods.liste` et `server.scenario`) le remet à zéro ; le dernier instantané du monde fini reste archivé sur le volume du serveur (`archives/`), jamais repris.
 
 ### Marées
 
