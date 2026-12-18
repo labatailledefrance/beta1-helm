@@ -37,6 +37,10 @@ spec:
             - 0.0.0.0:7425
             - --threads
             - {{ .Values.server.threads | quote }}
+            # Adresse des joueurs, posée par Traefik, seul à joindre le serveur (network policy) :
+            # une voix par adresse aux votes (H-04).
+            - --entete-ip
+            - x-real-ip
             {{- /* Liste par défaut (base seul) : rien d'ajouté, le gabarit du pod ne change pas (H-01). */}}
             {{- if ne (toJson .Values.mods.liste) (toJson (list "base")) }}
             - --mod
