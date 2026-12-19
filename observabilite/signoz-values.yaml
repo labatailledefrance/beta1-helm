@@ -1,0 +1,56 @@
+# Valeurs du chart signoz (https://charts.signoz.io), version 1.1.2, pour le SigNoz de srv :
+# release `signoz`, namespace `signoz`, non exposé (kubectl port-forward, README).
+# Images amont épinglées par digest : tag@digest, ou, pour ClickHouse et Keeper dont le chart met
+# le tag en label, le digest seul (`<dépôt>@sha256` et le hash en tag ; versions en commentaire).
+# SigNoz et clickhouse-keeper ne sont pas sur dhi.io.
+
+global:
+  storageClass: local-path
+
+clusterName: srv
+
+hooks:
+  uninstall:
+    image:
+      tag: v1.36.3@sha256:6e4fce3c83651edb91b74bc67701c5cd263dd8aa3cd4254b1798d6425a5ab789
+
+clickhouse:
+  image:
+    # 25.12.5
+    repository: clickhouse/clickhouse-server@sha256
+    tag: cacf32d6884291dc2ff5e0156a97f46fc53ff7c929a7906d114e268a929dfd3a
+  operatorUpgradeHook:
+    image:
+      tag: v1.36.3@sha256:6e4fce3c83651edb91b74bc67701c5cd263dd8aa3cd4254b1798d6425a5ab789
+  # Métriques gardées un an, journaux 30 jours, traces 7 jours (réglés dans SigNoz).
+  persistence:
+    size: 200Gi
+
+keeper:
+  image:
+    # 25.12.5
+    repository: clickhouse/clickhouse-keeper@sha256
+    tag: 525b8b0f93ccb371131c46f22a066ea43d33d74aba314203e8044609945d8524
+
+signoz:
+  image:
+    tag: v0.156.0@sha256:4bcaf7af38b3c33b315bc88917988f90b2601f8e49ef1ff8e541f5f1ffc73fb9
+  env:
+    # Rien n'est envoyé à l'éditeur de SigNoz.
+    signoz_analytics_enabled: false
+    signoz_statsreporter_enabled: false
+
+otelCollector:
+  image:
+    tag: v0.166.0@sha256:304876ba20a1da1f018bc63a0404fc51a4281159585fd1d557ed7de2affffac2
+
+altinity-clickhouse-operator:
+  crdHook:
+    image:
+      tag: v1.36.3@sha256:6e4fce3c83651edb91b74bc67701c5cd263dd8aa3cd4254b1798d6425a5ab789
+  operator:
+    image:
+      tag: 0.27.4@sha256:c60c872fedd85017f843167dfdd2b900bb06b668a3deaf02b21782e59af859e3
+  metrics:
+    image:
+      tag: 0.27.4@sha256:d257a72e6a6a9e1a9768b7a5a231b56901ea6dee668e41c7243b78bd298f631a

@@ -21,6 +21,18 @@ server:
   persistence:
     size: 20Gi
     storageClass: local-path
+  # Télémétrie du serveur (H-08) : journaux et métriques en OpenTelemetry (OTLP
+  # HTTP, protobuf, sans TLS). Éteinte par défaut ; la destination est au choix
+  # de l'administrateur, par les variables standard OTEL_* de `env`, et la
+  # sortie du pod vers elle s'ouvre par une NetworkPolicy à part (le chart
+  # ferme tout). Éteinte, le gabarit du pod ne change pas (H-01).
+  otel:
+    actif: false
+    # Variables OTEL_* passées au serveur, par exemple :
+    #   OTEL_EXPORTER_OTLP_ENDPOINT: http://signoz-otel-collector.signoz:4318
+    #   OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=preprod
+    # Le chart ajoute k8s.namespace.name et k8s.pod.name aux attributs.
+    env: {}
 
 # Mods chargés par le serveur (F-03), dans l'ordre déclaré (le serveur fait
 # passer les dépendances avant). `base` est livré dans l'image du serveur ;

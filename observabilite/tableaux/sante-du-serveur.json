@@ -1,0 +1,1592 @@
+{
+  "description": "Serveur de La Bataille de France : tick, cadence, phases, réseau, instantanés (H-08).",
+  "layout": [
+    {
+      "h": 1,
+      "i": "afe93e03-55c9-5ae3-9a5c-485db1910985",
+      "maxH": 1,
+      "minH": 1,
+      "minW": 12,
+      "moved": false,
+      "static": false,
+      "w": 12,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "h": 6,
+      "i": "5d6c610b-9401-5f6b-ac67-aa23a64e9db1",
+      "w": 4,
+      "x": 0,
+      "y": 1
+    },
+    {
+      "h": 6,
+      "i": "c491664a-5ccf-542b-93df-be99cff6a849",
+      "w": 4,
+      "x": 4,
+      "y": 1
+    },
+    {
+      "h": 6,
+      "i": "73cc0bff-0249-5f23-b96d-8bd4de605aed",
+      "w": 4,
+      "x": 8,
+      "y": 1
+    },
+    {
+      "h": 1,
+      "i": "13295127-057e-5f4e-9829-0dff294cb370",
+      "maxH": 1,
+      "minH": 1,
+      "minW": 12,
+      "moved": false,
+      "static": false,
+      "w": 12,
+      "x": 0,
+      "y": 7
+    },
+    {
+      "h": 6,
+      "i": "34aa009a-b4f9-58bc-abf2-741d95c94e7b",
+      "w": 4,
+      "x": 0,
+      "y": 8
+    },
+    {
+      "h": 6,
+      "i": "48f7642a-59c4-5c87-89fd-737135be2547",
+      "w": 4,
+      "x": 4,
+      "y": 8
+    },
+    {
+      "h": 6,
+      "i": "06c5a528-9df8-588f-864a-dc19c1d7f172",
+      "w": 4,
+      "x": 8,
+      "y": 8
+    },
+    {
+      "h": 1,
+      "i": "abbe0ac0-49fb-5f07-a326-633325fa35af",
+      "maxH": 1,
+      "minH": 1,
+      "minW": 12,
+      "moved": false,
+      "static": false,
+      "w": 12,
+      "x": 0,
+      "y": 14
+    },
+    {
+      "h": 6,
+      "i": "5e3f547d-913c-5d83-aff0-2db7f590fa79",
+      "w": 4,
+      "x": 0,
+      "y": 15
+    },
+    {
+      "h": 6,
+      "i": "41d178c6-0bc7-5114-8929-49a2acfdfa95",
+      "w": 4,
+      "x": 4,
+      "y": 15
+    },
+    {
+      "h": 6,
+      "i": "ee25bdf0-6dc4-50ca-8339-3231a471fb97",
+      "w": 4,
+      "x": 8,
+      "y": 15
+    },
+    {
+      "h": 6,
+      "i": "af2ef069-ac91-5087-9d5a-fd3b73172c4d",
+      "w": 4,
+      "x": 0,
+      "y": 21
+    },
+    {
+      "h": 6,
+      "i": "be9af0f5-0505-5f8b-b66d-03e0be2c1506",
+      "w": 4,
+      "x": 4,
+      "y": 21
+    },
+    {
+      "h": 6,
+      "i": "be615d9b-87cc-5611-b1bf-a3e2fa9d7052",
+      "w": 4,
+      "x": 8,
+      "y": 21
+    },
+    {
+      "h": 1,
+      "i": "d6473f1a-f94b-5382-bae4-8c47e787b659",
+      "maxH": 1,
+      "minH": 1,
+      "minW": 12,
+      "moved": false,
+      "static": false,
+      "w": 12,
+      "x": 0,
+      "y": 27
+    },
+    {
+      "h": 6,
+      "i": "709e663b-97df-5f68-af4d-de65fcdec564",
+      "w": 4,
+      "x": 0,
+      "y": 28
+    },
+    {
+      "h": 6,
+      "i": "2501f3b7-59da-5b73-ba1d-eb030cc6eb5d",
+      "w": 4,
+      "x": 4,
+      "y": 28
+    },
+    {
+      "h": 6,
+      "i": "8440212c-197d-57ca-a0e1-be27e6bdd06e",
+      "w": 4,
+      "x": 8,
+      "y": 28
+    },
+    {
+      "h": 6,
+      "i": "462aee24-e1f6-5e87-8b40-aab4245e9de6",
+      "w": 4,
+      "x": 0,
+      "y": 34
+    },
+    {
+      "h": 1,
+      "i": "86fb28e0-d838-58b5-b5f0-392244a3776c",
+      "maxH": 1,
+      "minH": 1,
+      "minW": 12,
+      "moved": false,
+      "static": false,
+      "w": 12,
+      "x": 0,
+      "y": 40
+    },
+    {
+      "h": 6,
+      "i": "4db48ea6-ed9f-556a-969a-ad5fe95af91f",
+      "w": 4,
+      "x": 0,
+      "y": 41
+    },
+    {
+      "h": 6,
+      "i": "d1064f94-c22a-5835-a67e-934a6e17864a",
+      "w": 4,
+      "x": 4,
+      "y": 41
+    },
+    {
+      "h": 6,
+      "i": "5b668392-d0b9-5654-aa6d-37e4bac12de6",
+      "w": 4,
+      "x": 8,
+      "y": 41
+    }
+  ],
+  "name": "",
+  "tags": [
+    "lbdf"
+  ],
+  "title": "LBDF : santé du serveur",
+  "version": "v5",
+  "variables": {
+    "e30120a6-1748-5b00-a79d-3b9cc1827c4d": {
+      "allSelected": false,
+      "customValue": "",
+      "description": "Environnement du monde (deployment.environment.name, posé par l'administrateur)",
+      "dynamicVariablesAttribute": "deployment.environment.name",
+      "dynamicVariablesSource": "Metrics",
+      "id": "e30120a6-1748-5b00-a79d-3b9cc1827c4d",
+      "modificationUUID": "cd402e22-f375-5e33-a369-29733dd8666f",
+      "multiSelect": false,
+      "name": "environnement",
+      "order": 0,
+      "queryValue": "",
+      "showALLOption": false,
+      "sort": "ASC",
+      "textboxValue": "",
+      "type": "DYNAMIC"
+    }
+  },
+  "widgets": [
+    {
+      "description": "",
+      "id": "afe93e03-55c9-5ae3-9a5c-485db1910985",
+      "panelTypes": "row",
+      "title": "Tick et cadence"
+    },
+    {
+      "description": "100 % : temps réel ; en dessous, le temps ralentit pour tous (A-02).",
+      "id": "5d6c610b-9401-5f6b-ac67-aa23a64e9db1",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "cadence",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.cadence",
+                  "temporality": null,
+                  "timeAggregation": "avg",
+                  "spaceAggregation": "min",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "8a45268d-8ae4-50b1-91a2-68f3289ba942",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Cadence du temps (%)",
+      "yAxisUnit": "percent"
+    },
+    {
+      "description": "",
+      "id": "c491664a-5ccf-542b-93df-be99cff6a849",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "p50",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.tick.duree.bucket",
+                  "temporality": null,
+                  "timeAggregation": "",
+                  "spaceAggregation": "p50",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            },
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "B",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "p99",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "B",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.tick.duree.bucket",
+                  "temporality": null,
+                  "timeAggregation": "",
+                  "spaceAggregation": "p99",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            },
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "C",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "max",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "C",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.tick.duree.max",
+                  "temporality": null,
+                  "timeAggregation": "max",
+                  "spaceAggregation": "max",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "95d615c0-f54c-5976-b963-11a48a2b312a",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Durée du tick (budget : 50 ms)",
+      "yAxisUnit": "s"
+    },
+    {
+      "description": "Cumul des ralentissements depuis la dernière reprise.",
+      "id": "73cc0bff-0249-5f23-b96d-8bd4de605aed",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "retard",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.monde.retard",
+                  "temporality": null,
+                  "timeAggregation": "latest",
+                  "spaceAggregation": "max",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "e3572c41-71fd-5ddf-b686-c846ee547dc4",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Retard du monde sur l'heure réelle",
+      "yAxisUnit": "s"
+    },
+    {
+      "description": "",
+      "id": "13295127-057e-5f4e-9829-0dff294cb370",
+      "panelTypes": "row",
+      "title": "Phases"
+    },
+    {
+      "description": "",
+      "id": "34aa009a-b4f9-58bc-abf2-741d95c94e7b",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [
+                {
+                  "dataType": "string",
+                  "key": "phase",
+                  "type": "tag"
+                }
+              ],
+              "having": {
+                "expression": ""
+              },
+              "legend": "{{phase}}",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.phase.duree.bucket",
+                  "temporality": null,
+                  "timeAggregation": "",
+                  "spaceAggregation": "p99",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "b233bf99-f6c8-5339-bf3c-6576391de9a0",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Durée des phases (p99)",
+      "yAxisUnit": "s"
+    },
+    {
+      "description": "Temps de calcul du processus pendant la phase, par seconde : une phase à 1 est séquentielle.",
+      "id": "48f7642a-59c4-5c87-89fd-737135be2547",
+      "isStacked": true,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [
+                {
+                  "dataType": "string",
+                  "key": "phase",
+                  "type": "tag"
+                }
+              ],
+              "having": {
+                "expression": ""
+              },
+              "legend": "{{phase}}",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.phase.cpu",
+                  "temporality": null,
+                  "timeAggregation": "rate",
+                  "spaceAggregation": "sum",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "ee80b416-c4c7-5e4f-8059-f85561c7215f",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Cœurs occupés par phase",
+      "yAxisUnit": "none"
+    },
+    {
+      "description": "Le tick attend une tâche de fond pas finie à son tick de rendu (A-12).",
+      "id": "06c5a528-9df8-588f-864a-dc19c1d7f172",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [
+                {
+                  "dataType": "string",
+                  "key": "tache",
+                  "type": "tag"
+                }
+              ],
+              "having": {
+                "expression": ""
+              },
+              "legend": "{{tache}}",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.tache.attente.bucket",
+                  "temporality": null,
+                  "timeAggregation": "",
+                  "spaceAggregation": "p99",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "bff55acf-4363-5300-8eed-f8aa45e0882f",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Attente des tâches de fond (p99)",
+      "yAxisUnit": "s"
+    },
+    {
+      "description": "",
+      "id": "abbe0ac0-49fb-5f07-a326-633325fa35af",
+      "panelTypes": "row",
+      "title": "Joueurs et réseau"
+    },
+    {
+      "description": "",
+      "id": "5e3f547d-913c-5d83-aff0-2db7f590fa79",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "joueurs",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.joueurs",
+                  "temporality": null,
+                  "timeAggregation": "latest",
+                  "spaceAggregation": "sum",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "e9f3eed8-e313-55ee-ada0-29e72d9b1bea",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Joueurs connectés",
+      "yAxisUnit": "none"
+    },
+    {
+      "description": "",
+      "id": "41d178c6-0bc7-5114-8929-49a2acfdfa95",
+      "isStacked": true,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [
+                {
+                  "dataType": "string",
+                  "key": "message",
+                  "type": "tag"
+                }
+              ],
+              "having": {
+                "expression": ""
+              },
+              "legend": "{{message}}",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.reseau.octets_emis",
+                  "temporality": null,
+                  "timeAggregation": "rate",
+                  "spaceAggregation": "sum",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "40020330-a314-500d-b17a-bbdb13446801",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Débit envoyé par type de message",
+      "yAxisUnit": "Bps"
+    },
+    {
+      "description": "Mesuré chaque seconde par client, hors du Welcome (H-05).",
+      "id": "ee25bdf0-6dc4-50ca-8339-3231a471fb97",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "p50",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.client.debit.bucket",
+                  "temporality": null,
+                  "timeAggregation": "",
+                  "spaceAggregation": "p50",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            },
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "B",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "p99",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "B",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.client.debit.bucket",
+                  "temporality": null,
+                  "timeAggregation": "",
+                  "spaceAggregation": "p99",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "1a4cbf9c-b3eb-5bc5-a7a2-4613f6b481c4",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Débit par client (objectif : 60 ko/s)",
+      "yAxisUnit": "Bps"
+    },
+    {
+      "description": "",
+      "id": "af2ef069-ac91-5087-9d5a-fd3b73172c4d",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "messages (file pleine)",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.reseau.envois_perdus",
+                  "temporality": null,
+                  "timeAggregation": "rate",
+                  "spaceAggregation": "sum",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            },
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "B",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "ordres (rate limit, file pleine)",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "B",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.ordres.perdus",
+                  "temporality": null,
+                  "timeAggregation": "rate",
+                  "spaceAggregation": "sum",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "65307235-6eb3-5ec3-8798-df36d04f0c6d",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Pertes",
+      "yAxisUnit": "none"
+    },
+    {
+      "description": "",
+      "id": "be9af0f5-0505-5f8b-b66d-03e0be2c1506",
+      "isStacked": true,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [
+                {
+                  "dataType": "string",
+                  "key": "raison",
+                  "type": "tag"
+                }
+              ],
+              "having": {
+                "expression": ""
+              },
+              "legend": "{{raison}}",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.deconnexions",
+                  "temporality": null,
+                  "timeAggregation": "increase",
+                  "spaceAggregation": "sum",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "e5620b51-f34c-55cf-ad17-1a1ae7094e01",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Départs de joueurs par raison",
+      "yAxisUnit": "none"
+    },
+    {
+      "description": "",
+      "id": "be615d9b-87cc-5611-b1bf-a3e2fa9d7052",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "p99",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.client.file.bucket",
+                  "temporality": null,
+                  "timeAggregation": "",
+                  "spaceAggregation": "p99",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "dc11323a-d36b-5273-b43f-71b40d53e2a9",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "File d'envoi des clients (p99)",
+      "yAxisUnit": "none"
+    },
+    {
+      "description": "",
+      "id": "d6473f1a-f94b-5382-bae4-8c47e787b659",
+      "panelTypes": "row",
+      "title": "Monde et processus"
+    },
+    {
+      "description": "",
+      "id": "709e663b-97df-5f68-af4d-de65fcdec564",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "entités",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.entites",
+                  "temporality": null,
+                  "timeAggregation": "latest",
+                  "spaceAggregation": "sum",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "13e0fb95-f874-5fdf-a936-3de192c88c98",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Entités",
+      "yAxisUnit": "none"
+    },
+    {
+      "description": "",
+      "id": "2501f3b7-59da-5b73-ba1d-eb030cc6eb5d",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "tiles",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.tiles.actives",
+                  "temporality": null,
+                  "timeAggregation": "latest",
+                  "spaceAggregation": "sum",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "3911815b-db60-5e05-8456-ec370b25560d",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Tiles actives",
+      "yAxisUnit": "none"
+    },
+    {
+      "description": "",
+      "id": "8440212c-197d-57ca-a0e1-be27e6bdd06e",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "cœurs",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.processus.cpu",
+                  "temporality": null,
+                  "timeAggregation": "rate",
+                  "spaceAggregation": "sum",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "1620f01d-a6e7-55ca-bc2d-d605571ad3af",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Cœurs du processus",
+      "yAxisUnit": "none"
+    },
+    {
+      "description": "",
+      "id": "462aee24-e1f6-5e87-8b40-aab4245e9de6",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "mémoire",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.processus.memoire",
+                  "temporality": null,
+                  "timeAggregation": "latest",
+                  "spaceAggregation": "max",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "aef866c8-efd8-5937-84ae-d18837585ac6",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Mémoire résidente",
+      "yAxisUnit": "bytes"
+    },
+    {
+      "description": "",
+      "id": "86fb28e0-d838-58b5-b5f0-392244a3776c",
+      "panelTypes": "row",
+      "title": "Instantanés"
+    },
+    {
+      "description": "",
+      "id": "4db48ea6-ed9f-556a-969a-ad5fe95af91f",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "âge",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.instantane.age",
+                  "temporality": null,
+                  "timeAggregation": "latest",
+                  "spaceAggregation": "max",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "1d2b549e-2230-5ec0-9a5f-9e7120e6fc0f",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Âge du dernier instantané (toutes les 5 min)",
+      "yAxisUnit": "s"
+    },
+    {
+      "description": "",
+      "id": "d1064f94-c22a-5835-a67e-934a6e17864a",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [],
+              "having": {
+                "expression": ""
+              },
+              "legend": "p99",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.instantane.duree.bucket",
+                  "temporality": null,
+                  "timeAggregation": "",
+                  "spaceAggregation": "p99",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "827a5812-f9d0-5905-9b96-1142731b80dc",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Écriture d'un instantané (p99)",
+      "yAxisUnit": "s"
+    },
+    {
+      "description": "",
+      "id": "5b668392-d0b9-5654-aa6d-37e4bac12de6",
+      "isStacked": true,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "panelTypes": "graph",
+      "query": {
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "disabled": false,
+              "expression": "A",
+              "groupBy": [
+                {
+                  "dataType": "string",
+                  "key": "issue",
+                  "type": "tag"
+                }
+              ],
+              "having": {
+                "expression": ""
+              },
+              "legend": "{{issue}}",
+              "limit": null,
+              "orderBy": [],
+              "queryName": "A",
+              "stepInterval": 60,
+              "aggregations": [
+                {
+                  "metricName": "lbdf.instantanes",
+                  "temporality": null,
+                  "timeAggregation": "increase",
+                  "spaceAggregation": "sum",
+                  "reduceTo": "avg"
+                }
+              ],
+              "filter": {
+                "expression": "deployment.environment.name = $environnement"
+              }
+            }
+          ],
+          "queryFormulas": []
+        },
+        "clickhouse_sql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "id": "bfaa97cd-1fc2-56a4-8d4c-886328845d6d",
+        "promql": [
+          {
+            "disabled": false,
+            "legend": "",
+            "name": "A",
+            "query": ""
+          }
+        ],
+        "queryType": "builder"
+      },
+      "thresholds": [],
+      "timePreferance": "GLOBAL_TIME",
+      "title": "Instantanés par issue",
+      "yAxisUnit": "none"
+    }
+  ]
+}

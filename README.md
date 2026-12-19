@@ -20,6 +20,7 @@ charts/game/
     network-policies.yaml  tout fermé, sauf l'entrée depuis Traefik et la sortie des Jobs en 443
     _helpers.tpl           labels, images par digest, identifiants des publications
 donnees/                   image `donnees` : nginx durci, non root
+observabilite/             exemple de destination de la télémétrie : SigNoz, ses NetworkPolicies, tableaux
 filtrage/                  image `filtrage` : attend que les NetworkPolicies s'appliquent avant un Job
 .github/workflows/ci.yml   vérification du chart ; après fusion, publication et signature
 ```
@@ -33,6 +34,7 @@ filtrage/                  image `filtrage` : attend que les NetworkPolicies s'a
 | `server.image.digest`, `donnees.image.digest`, `datachain.image.digest`, `assets.image.digest`, `filtrage.image.digest` | digests des images (`sha256:…`), obligatoires : jamais de tag | `""` |
 | `server.threads` | threads de la simulation | `16` |
 | `server.persistence.size` | volume du serveur (instantanés du monde, archives des mondes finis à vider par l'opérateur) | `20Gi` |
+| `server.otel.actif`, `server.otel.env` | télémétrie du serveur (journaux et métriques en OpenTelemetry) et ses variables `OTEL_*` (destination, attributs…) ; la sortie du pod vers la destination s'ouvre par une NetworkPolicy à part (voir « Télémétrie ») | `false`, `{}` |
 | `server.scenario` | scénario joué, parmi ceux des mods chargés (`officiel`, `vitrine`, `roscanvel` pour `base`) ; le changer remet le monde à zéro | `officiel` |
 | `mods.liste` | mods chargés, dans l'ordre ; `base` est dans l'image du serveur, les autres sont des dossiers de la PVC `mods` | `[base]` |
 | `datachain.zones` | départements à produire (`D029`, `D974`…) et `FRANCE` (sources nationales) ; vide : France entière | `[]` |
@@ -60,7 +62,7 @@ Vérifier la signature du chart et des images **avant** l'installation, avec **c
 ISSUER=https://token.actions.githubusercontent.com
 CHART_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/chart\.yml@.+$'
 IMAGE_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/image\.yml@.+$'
-VERSION=0.10.0
+VERSION=0.14.0
 SERVER=sha256:…      # digests publiés par la CI de chaque dépôt
 DONNEES=sha256:…
 DATACHAIN=sha256:…
@@ -91,6 +93,16 @@ DIR=$(kubectl get pv "$PV" -o jsonpath='{.spec.hostPath.path}{.spec.local.path}'
 sudo lftp -u 'adresse@du.compte' sftp://ftp-access.aviso.altimetry.fr:2221 -e "mirror --parallel=8 --continue \
   --include-glob '*_fes2022.nc.xz' /auxiliary/tide_model/fes2022b/ocean_tide_extrapolated $DIR; bye"
 sudo chown -R 65532:65532 "$DIR"
+```
+
+### Télémétrie
+
+Le serveur exporte ses journaux et ses métriques en OTLP HTTP quand `server.otel.actif` est vrai, vers la destination choisie par les variables standard d'OpenTelemetry de `server.otel.env` ([README du serveur](https://github.com/labatailledefrance/beta1-server/blob/main/README.md#télémétrie)). Le chart ajoute `k8s.namespace.name` et `k8s.pod.name` aux attributs. Comme toutes les sorties sont fermées, ouvrir celle vers la destination par une NetworkPolicy dans le namespace du monde. [observabilite/](observabilite/README.md) décrit un exemple complet : SigNoz dans son namespace, ses NetworkPolicies et ses tableaux de bord.
+
+```
+helm upgrade game … --reuse-values --set server.otel.actif=true \
+  --set-string server.otel.env.OTEL_EXPORTER_OTLP_ENDPOINT=http://signoz-otel-collector.signoz:4318 \
+  --set-string server.otel.env.OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=prod
 ```
 
 ## Compilation
