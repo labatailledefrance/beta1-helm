@@ -64,9 +64,14 @@ spec:
             - { name: TILES, value: {{ printf "/tiles/%s" $tiles | quote }} }
             # Prévisions météo (A-11) : relues quand elles changent ; absentes, météo calme.
             - { name: METEO, value: /meteo/meteo.bin }
-            # Instantanés du monde toutes les 5 min (A-13), sur le volume du pod : le serveur
-            # reprend au démarrage le plus récent de ce monde (même catalogue, tiles, serveur).
+            # Instantanés du monde (A-13), sur le volume du pod : le serveur reprend au
+            # démarrage le plus récent de ce monde (même catalogue, tiles, serveur).
             - { name: SAUVEGARDES, value: /state/instantanes }
+            - { name: LBDF_INSTANTANES_PERIODE, value: {{ .Values.server.instantanes.periode | toString | quote }} }
+            - { name: LBDF_INSTANTANES_GARDES, value: {{ .Values.server.instantanes.gardes | toString | quote }} }
+            # Joueurs au plus et débit visé par client (H-05).
+            - { name: LBDF_JOUEURS_MAX, value: {{ .Values.server.joueursMax | toString | quote }} }
+            - { name: LBDF_DEBIT_CLIENT, value: {{ .Values.server.debitClient | toString | quote }} }
             {{- with .Values.server.otel }}
             {{- if .actif }}
             # Télémétrie (H-08) : allumée, vers la destination de l'administrateur.
