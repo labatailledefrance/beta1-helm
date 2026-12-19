@@ -67,6 +67,24 @@ spec:
             # Instantanés du monde toutes les 5 min (A-13), sur le volume du pod : le serveur
             # reprend au démarrage le plus récent de ce monde (même catalogue, tiles, serveur).
             - { name: SAUVEGARDES, value: /state/instantanes }
+            {{- with .Values.server.otel }}
+            {{- if .actif }}
+            # Télémétrie (H-08) : allumée, vers la destination de l'administrateur.
+            - { name: LBDF_OTEL, value: "1" }
+            - { name: K8S_NAMESPACE, valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
+            - { name: K8S_POD, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
+            {{- $attributs := "k8s.namespace.name=$(K8S_NAMESPACE),k8s.pod.name=$(K8S_POD)" }}
+            {{- with .env.OTEL_RESOURCE_ATTRIBUTES }}
+            {{- $attributs = printf "%s,%s" $attributs . }}
+            {{- end }}
+            - { name: OTEL_RESOURCE_ATTRIBUTES, value: {{ $attributs | quote }} }
+            {{- range $nom, $valeur := .env }}
+            {{- if ne $nom "OTEL_RESOURCE_ATTRIBUTES" }}
+            - { name: {{ $nom }}, value: {{ $valeur | toString | quote }} }
+            {{- end }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
           volumeMounts:
             - { name: state, mountPath: /state }
             - { name: tiles, mountPath: /tiles, readOnly: true }

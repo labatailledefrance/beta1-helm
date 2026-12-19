@@ -2,6 +2,12 @@
 server:
   image:
     digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  # Télémétrie allumée : variables du serveur et attributs ajoutés par le chart.
+  otel:
+    actif: true
+    env:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://signoz-otel-collector.signoz:4318
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=ci
 donnees:
   image:
     digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
