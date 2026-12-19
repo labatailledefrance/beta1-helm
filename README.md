@@ -35,6 +35,9 @@ filtrage/                  image `filtrage` : attend que les NetworkPolicies s'a
 | `server.threads` | threads de la simulation | `16` |
 | `server.persistence.size` | volume du serveur (instantanés du monde, archives des mondes finis à vider par l'opérateur) | `20Gi` |
 | `server.otel.actif`, `server.otel.env` | télémétrie du serveur (journaux et métriques en OpenTelemetry) et ses variables `OTEL_*` (destination, attributs…) ; la sortie du pod vers la destination s'ouvre par une NetworkPolicy à part (voir « Télémétrie ») | `false`, `{}` |
+| `server.joueursMax` | joueurs connectés au plus ; au-delà, « serveur plein » ; `0` : sans limite | `1000` |
+| `server.debitClient` | débit visé par client (octets/s, de 10 000 à 1 000 000) : les budgets d'envoi de chaque message en suivent | `60000` |
+| `server.instantanes.periode`, `server.instantanes.gardes` | un instantané du monde toutes les N minutes ; les N plus récents gardés (l'archive d'une partie finie ne s'efface jamais) | `5`, `3` |
 | `server.scenario` | scénario joué, parmi ceux des mods chargés (`officiel`, `vitrine`, `roscanvel` pour `base`) ; le changer remet le monde à zéro | `officiel` |
 | `mods.liste` | mods chargés, dans l'ordre ; `base` est dans l'image du serveur, les autres sont des dossiers de la PVC `mods` | `[base]` |
 | `datachain.zones` | départements à produire (`D029`, `D974`…) et `FRANCE` (sources nationales) ; vide : France entière | `[]` |
@@ -62,7 +65,7 @@ Vérifier la signature du chart et des images **avant** l'installation, avec **c
 ISSUER=https://token.actions.githubusercontent.com
 CHART_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/chart\.yml@.+$'
 IMAGE_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/image\.yml@.+$'
-VERSION=0.14.0
+VERSION=0.15.0
 SERVER=sha256:…      # digests publiés par la CI de chaque dépôt
 DONNEES=sha256:…
 DATACHAIN=sha256:…

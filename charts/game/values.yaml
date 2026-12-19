@@ -33,6 +33,20 @@ server:
     #   OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=preprod
     # Le chart ajoute k8s.namespace.name et k8s.pod.name aux attributs.
     env: {}
+  # Joueurs connectés au plus (H-05 : objectif de 1 000) ; au-delà, le client
+  # reçoit « serveur plein ». 0 : sans limite.
+  joueursMax: 1000
+  # Débit visé par client, en octets par seconde (H-05 : 60 ko/s), de 10 000 à
+  # 1 000 000 : les budgets d'envoi de chaque message (zombies, densités, feux,
+  # corps, dégâts, constructions, itinéraires) en suivent.
+  debitClient: 60000
+  # Instantanés du monde (A-13) : un toutes les `periode` minutes (1 à 1 440),
+  # les `gardes` plus récents gardés (1 à 1 000) ; l'archive d'une partie finie
+  # ne s'efface jamais (H-07). Le volume (`persistence.size`) doit les tenir.
+  # Ces réglages redémarrent le serveur sans remettre le monde à zéro.
+  instantanes:
+    periode: 5
+    gardes: 3
 
 # Mods chargés par le serveur (F-03), dans l'ordre déclaré (le serveur fait
 # passer les dépendances avant). `base` est livré dans l'image du serveur ;
