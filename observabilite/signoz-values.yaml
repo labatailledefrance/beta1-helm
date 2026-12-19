@@ -1,5 +1,5 @@
 # Valeurs du chart signoz (https://charts.signoz.io), version 1.1.2, pour le SigNoz de srv :
-# release `signoz`, namespace `signoz`, non exposé (kubectl port-forward, README).
+# release `signoz`, namespace `signoz`, exposé par Traefik (exposition-signoz.yaml, README).
 # Images amont épinglées par digest : tag@digest, ou, pour ClickHouse et Keeper dont le chart met
 # le tag en label, le digest seul (`<dépôt>@sha256` et le hash en tag ; versions en commentaire).
 # SigNoz et clickhouse-keeper ne sont pas sur dhi.io.
@@ -39,6 +39,19 @@ signoz:
     # Rien n'est envoyé à l'éditeur de SigNoz.
     signoz_analytics_enabled: false
     signoz_statsreporter_enabled: false
+    # Adresse publique : liens des alertes et des outils.
+    signoz_global_external__url: https://signoz.labatailledefrance.fr
+    signoz_alertmanager_signoz_external__url: https://signoz.labatailledefrance.fr
+    # Compte d'administration (root) tenu par la configuration, réappliquée à chaque démarrage :
+    # son mot de passe vient du Secret signoz-root (README), jamais du dépôt. L'organisation
+    # existe déjà : son identifiant et son nom évitent d'en créer une autre.
+    signoz_user_root_enabled: true
+    signoz_user_root_email: admin@labatailledefrance.fr
+    signoz_user_root_org_id: 01a28bcd-2968-737a-8573-d816d6dbaac1
+    signoz_user_root_org_name: La Bataille de France
+  envFrom:
+    - secretRef:
+        name: signoz-root
 
 otelCollector:
   image:

@@ -5,20 +5,25 @@ Un exemple de destination pour la télémétrie du serveur (`server.otel` du cha
 ```
 signoz-values.yaml     valeurs du chart signoz : images par digest, rien envoyé à l'éditeur
 entree-signoz.yaml     NetworkPolicies du namespace signoz : seuls les serveurs des mondes joignent le collecteur
+exposition-signoz.yaml Traefik : interface en HTTPS (Let's Encrypt), débit limité, collecteur fermé
 sortie-otel.yaml       NetworkPolicy d'un monde : sortie du serveur vers le collecteur
 tableaux/              tableaux de bord SigNoz (JSON, format v6)
 ```
 
 ## Installer
 
+Le compte d'administration (root) est tenu par la configuration de SigNoz, réappliquée à chaque démarrage : son adresse, son organisation (identifiant et nom) sont dans `signoz-values.yaml`, à adapter ; son mot de passe dans un Secret créé à la main (12 caractères au moins, majuscule, minuscule, chiffre et symbole) :
+
 ```
 kubectl create namespace signoz
+kubectl -n signoz create secret generic signoz-root --from-file=SIGNOZ_USER_ROOT_PASSWORD=mot-de-passe
 kubectl apply -n signoz -f observabilite/entree-signoz.yaml
 helm install signoz signoz --repo https://charts.signoz.io --version 1.1.2 \
   -n signoz -f observabilite/signoz-values.yaml --wait --timeout 15m
+kubectl apply -n signoz -f observabilite/exposition-signoz.yaml
 ```
 
-SigNoz ne configure son collecteur qu'après la création du premier compte (son organisation) : se connecter une première fois (ci-dessous) et créer le compte d'administration.
+Changer le mot de passe : remplacer le Secret, puis `kubectl -n signoz rollout restart statefulset signoz`. SigNoz refuse de le changer par son interface ou son API.
 
 Puis, pour chaque monde dont la télémétrie est allumée :
 
@@ -33,20 +38,14 @@ helm upgrade game … --reuse-values --set server.otel.actif=true \
 
 ## Se connecter
 
-SigNoz n'est pas exposé. Avec l'API Kubernetes jointe par un tunnel SSH (`ssh -L 6443:127.0.0.1:6443 …`) :
-
-```
-kubectl -n signoz port-forward svc/signoz 8080
-```
-
-puis http://127.0.0.1:8080.
+https://signoz.labatailledefrance.fr (l'hôte est dans `exposition-signoz.yaml` et `signoz-values.yaml`). Seule l'interface est exposée : Traefik limite le débit par adresse IP, plus serré sur la connexion. Sans exposition, `kubectl -n signoz port-forward svc/signoz 8080`, puis http://127.0.0.1:8080.
 
 ## Tableaux de bord
 
 Les fichiers de `tableaux/` sont au format v6 de SigNoz, celui de son API v2 (et de l'outil `signoz_create_dashboard` de son serveur MCP). Avec une clé d'API d'un compte de service de rôle *signoz-editor* (*Settings*, *Service Accounts*) :
 
 ```
-curl -X POST http://127.0.0.1:8080/api/v2/dashboards -H "SIGNOZ-API-KEY: $(cat cle-signoz)" \
+curl -X POST https://signoz.labatailledefrance.fr/api/v2/dashboards -H "SIGNOZ-API-KEY: $(cat cle-signoz)" \
   -H 'Content-Type: application/json' --data-binary @observabilite/tableaux/sante-du-serveur.json
 ```
 
