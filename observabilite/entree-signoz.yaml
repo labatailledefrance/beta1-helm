@@ -1,6 +1,6 @@
 # Entrées de SigNoz (H-08) : ses pods se parlent entre eux ; seuls les serveurs des mondes du
-# jeu joignent son collecteur, en OTLP HTTP. L'interface n'est jointe que par
-# kubectl port-forward (README), qu'une NetworkPolicy ne filtre pas.
+# jeu joignent son collecteur, en OTLP HTTP. L'interface est ouverte à Traefik par
+# exposition-signoz.yaml.
 #
 #   kubectl apply -n signoz -f observabilite/entree-signoz.yaml
 apiVersion: networking.k8s.io/v1

@@ -1,0 +1,77 @@
+# Exposition de l'interface de SigNoz par Traefik (H-08) : HTTPS (Let's Encrypt), en-têtes de
+# sécurité, débit par adresse IP, plus serré sur la connexion. Seule l'interface (port 8080) est
+# ouverte à Traefik ; le collecteur reste fermé à tout sauf aux serveurs des mondes.
+# Adapter l'hôte avant de l'appliquer.
+#
+#   kubectl apply -n signoz -f observabilite/exposition-signoz.yaml
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: securite
+spec:
+  headers:
+    stsSeconds: 31536000
+    stsIncludeSubdomains: true
+    contentTypeNosniff: true
+    referrerPolicy: same-origin
+    frameDeny: true
+---
+# Interface et API : une page de tableau lance une requête par panneau.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: debit
+spec:
+  rateLimit:
+    average: 50
+    burst: 200
+---
+# Connexion, mot de passe oublié, inscription : contre les essais de mots de passe.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: debit-connexion
+spec:
+  rateLimit:
+    average: 10
+    period: 1m
+    burst: 10
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: signoz
+spec:
+  entryPoints: [websecure]
+  routes:
+    - match: Host(`signoz.labatailledefrance.fr`) && (PathPrefix(`/api/v2/sessions`) || PathPrefix(`/api/v2/factor_password`) || PathPrefix(`/api/v1/login`) || PathPrefix(`/api/v1/register`))
+      kind: Rule
+      middlewares:
+        - { name: debit-connexion }
+        - { name: securite }
+      services:
+        - { name: signoz, port: 8080 }
+    - match: Host(`signoz.labatailledefrance.fr`)
+      kind: Rule
+      middlewares:
+        - { name: debit }
+        - { name: securite }
+      services:
+        - { name: signoz, port: 8080 }
+  tls:
+    certResolver: letsencrypt
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: interface-depuis-traefik
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/instance: signoz, app.kubernetes.io/component: signoz }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: traefik }
+      ports:
+        - { port: 8080, protocol: TCP }
