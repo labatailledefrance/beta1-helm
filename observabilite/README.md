@@ -6,7 +6,7 @@ Un exemple de destination pour la télémétrie du serveur (`server.otel` du cha
 signoz-values.yaml     valeurs du chart signoz : images par digest, rien envoyé à l'éditeur
 entree-signoz.yaml     NetworkPolicies du namespace signoz : seuls les serveurs des mondes joignent le collecteur
 sortie-otel.yaml       NetworkPolicy d'un monde : sortie du serveur vers le collecteur
-tableaux/              tableaux de bord SigNoz (JSON), à importer
+tableaux/              tableaux de bord SigNoz (JSON, format v6)
 ```
 
 ## Installer
@@ -43,9 +43,16 @@ puis http://127.0.0.1:8080.
 
 ## Tableaux de bord
 
-Dans SigNoz : *Dashboards*, *New dashboard*, *Import JSON*, puis le fichier de `tableaux/`. Le choix *environnement* en tête filtre sur `deployment.environment.name`.
+Les fichiers de `tableaux/` sont au format v6 de SigNoz, celui de son API v2 (et de l'outil `signoz_create_dashboard` de son serveur MCP). Avec une clé d'API d'un compte de service de rôle *signoz-editor* (*Settings*, *Service Accounts*) :
 
-- `sante-du-serveur.json` : cadence du temps, durée du tick (p50, p99, max) face au budget de 50 ms, retard du monde, phases (durée, cœurs), attente des tâches de fond, joueurs, débit par type de message et par client, pertes, départs, entités, tiles actives, processus, instantanés.
+```
+curl -X POST http://127.0.0.1:8080/api/v2/dashboards -H "SIGNOZ-API-KEY: $(cat cle-signoz)" \
+  -H 'Content-Type: application/json' --data-binary @observabilite/tableaux/sante-du-serveur.json
+```
+
+Le choix *environnement* en tête filtre sur `deployment.environment.name`. Les panneaux des joueurs et du débit restent vides tant que personne ne s'est connecté.
+
+- `sante-du-serveur.json` : cadence du temps, durée du tick (p50, p99, max) face au budget de 50 ms, retard du monde, phases (durée, cœurs), attente des tâches de fond, joueurs, débit par type de message et par client face à l'objectif de 60 ko/s, pertes, départs, entités, tiles actives, processus, instantanés.
 
 ## Rétention
 
