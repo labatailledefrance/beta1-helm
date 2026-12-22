@@ -34,7 +34,7 @@ helm upgrade game … --reuse-values --set server.otel.actif=true \
   --set-string server.otel.env.OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=prod
 ```
 
-`entree-signoz.yaml` liste les namespaces des mondes (`labatailledefrance`, `labatailledefrance-preprod`) : l'adapter pour un autre.
+`entree-signoz.yaml` liste les namespaces des mondes (`labatailledefrance`) : l'adapter pour un autre.
 
 ## Se connecter
 

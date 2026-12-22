@@ -30,7 +30,7 @@ server:
     actif: false
     # Variables OTEL_* passées au serveur, par exemple :
     #   OTEL_EXPORTER_OTLP_ENDPOINT: http://signoz-otel-collector.signoz:4318
-    #   OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=preprod
+    #   OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=prod
     # Le chart ajoute k8s.namespace.name et k8s.pod.name aux attributs.
     env: {}
   # Joueurs connectés au plus (H-05 : objectif de 1 000) ; au-delà, le client

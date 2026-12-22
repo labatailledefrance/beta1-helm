@@ -2,7 +2,7 @@
 # d'un monde dont la télémétrie est allumée (server.otel.actif) : le chart `game` ferme toutes
 # les sorties, celle-ci s'ajoute à part.
 #
-#   kubectl apply -n labatailledefrance-preprod -f observabilite/sortie-otel.yaml
+#   kubectl apply -n labatailledefrance -f observabilite/sortie-otel.yaml
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
