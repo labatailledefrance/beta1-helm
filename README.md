@@ -17,6 +17,7 @@ charts/game/
     meteo.yaml             CronJob de la météo réelle (Météo-France)
     stockage.yaml          volumes des données, gardés à la désinstallation
     ingress.yaml           IngressRoute Traefik : TLS, limites par adresse IP, renvoi vers le site
+    preuve-proxy.yaml      secret que Traefik joint aux connexions : l'adresse des joueurs n'est crue que de lui
     network-policies.yaml  tout fermé, sauf l'entrée depuis Traefik et la sortie des Jobs en 443
     _helpers.tpl           labels, images par digest, identifiants des publications
 donnees/                   image `donnees` : nginx durci, non root
@@ -65,7 +66,7 @@ Vérifier la signature du chart et des images **avant** l'installation, avec **c
 ISSUER=https://token.actions.githubusercontent.com
 CHART_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/chart\.yml@.+$'
 IMAGE_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/image\.yml@.+$'
-VERSION=0.15.1
+VERSION=0.16.0
 SERVER=sha256:…      # digests publiés par la CI de chaque dépôt
 DONNEES=sha256:…
 DATACHAIN=sha256:…
@@ -85,6 +86,10 @@ helm upgrade --install game oci://ghcr.io/labatailledefrance/charts/game --versi
 ```
 
 À la première installation, le Job `datachain` télécharge les sources et produit les tiles : le jeu n'est joignable qu'une fois les tiles prêtes. Pour essayer, `--set 'datachain.zones={D029,FRANCE}'` limite la chaîne au Finistère et aux sources nationales. Un serveur redémarré reprend le monde à son dernier instantané ; une nouvelle image du serveur ou un changement de sa configuration (dont `mods.liste` et `server.scenario`) le remet à zéro ; le dernier instantané du monde fini reste archivé sur le volume du serveur (`archives/`), jamais repris.
+
+### Adresse des joueurs
+
+Une voix par adresse aux votes : le serveur lit celle du joueur dans l'en-tête `X-Real-Ip` de Traefik, et ne le croit que si la connexion porte aussi le secret du chart (Secret et Middleware `preuve-proxy`, tiré à la première installation, relu ensuite). Pour le changer : supprimer le Secret, relancer `helm upgrade`, puis redémarrer le serveur (`kubectl -n labatailledefrance rollout restart statefulset server`), qui reprend le monde à son dernier instantané. Le Middleware le porte en clair, Traefik ne sachant pas lire un Secret pour un en-tête : qui lit les objets du namespace le connaît.
 
 ### Marées
 

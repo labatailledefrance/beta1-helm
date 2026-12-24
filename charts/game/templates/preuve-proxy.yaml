@@ -1,0 +1,36 @@
+# Preuve de Traefik (H-02, H-04). Le serveur prend l'adresse d'un joueur, donc sa voix aux votes,
+# dans l'en-tête X-Real-Ip : un en-tête que tout ce qui joint son port peut inventer (le nœud, que
+# les network policies ne filtrent pas ; un pod né avant elles). Traefik joint donc à chaque
+# connexion un secret que le serveur connaît ; sans lui, X-Real-Ip n'est pas cru. Le middleware
+# remplace l'en-tête que le client aurait envoyé.
+#
+# Le secret est tiré à la première installation, puis relu à chaque mise à jour. Le middleware le
+# porte en clair (un Middleware de Traefik ne lit pas de Secret) : qui lit les objets de ce
+# namespace le connaît.
+{{- $preuve := randAlphaNum 48 }}
+{{- with (lookup "v1" "Secret" .Release.Namespace "preuve-proxy").data }}
+{{- $preuve = b64dec .preuve }}
+{{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: preuve-proxy
+  labels:
+    {{- include "game.labels" . | nindent 4 }}
+  annotations:
+    # Gardé à la désinstallation, comme les volumes : le serveur ne le lit qu'à son démarrage.
+    helm.sh/resource-policy: keep
+type: Opaque
+stringData:
+  preuve: {{ $preuve | quote }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: preuve-proxy
+  labels:
+    {{- include "game.labels" . | nindent 4 }}
+spec:
+  headers:
+    customRequestHeaders:
+      X-Lbdf-Preuve: {{ $preuve | quote }}
