@@ -18,7 +18,8 @@ spec:
         app.kubernetes.io/name: server
     spec:
       {{- include "game.podSecurity" . | nindent 6 }}
-      terminationGracePeriodSeconds: 30
+      # À SIGTERM, le serveur écrit un dernier instantané avant de s'arrêter.
+      terminationGracePeriodSeconds: 120
       # Le serveur lit les tiles (H-06) : il attend une publication complète.
       # Il attend aussi chaque mod de l'opérateur (F-03) : son dossier dans la
       # PVC « mods », copié à part puis renommé (README), contient mod.toml.

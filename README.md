@@ -65,7 +65,7 @@ Vérifier la signature du chart et des images **avant** l'installation, avec **c
 ISSUER=https://token.actions.githubusercontent.com
 CHART_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/chart\.yml@.+$'
 IMAGE_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/image\.yml@.+$'
-VERSION=0.15.0
+VERSION=0.15.1
 SERVER=sha256:…      # digests publiés par la CI de chaque dépôt
 DONNEES=sha256:…
 DATACHAIN=sha256:…
