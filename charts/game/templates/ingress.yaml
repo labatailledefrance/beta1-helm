@@ -105,6 +105,8 @@ spec:
       middlewares:
         - { name: rate-limit-ws }
         - { name: in-flight-limit }
+        # Preuve de Traefik : sans elle, le serveur ne croit pas X-Real-Ip (preuve-proxy.yaml).
+        - { name: preuve-proxy }
       services:
         - { name: server, port: ws }
     - match: Host(`{{ .Values.host }}`) && (Path(`/etat`) || Path(`/catalogue`))

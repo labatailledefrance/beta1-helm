@@ -38,8 +38,8 @@ spec:
             - 0.0.0.0:7425
             - --threads
             - {{ .Values.server.threads | quote }}
-            # Adresse des joueurs, posée par Traefik, seul à joindre le serveur (network policy) :
-            # une voix par adresse aux votes (H-04).
+            # Adresse des joueurs, posée par Traefik et crue avec sa preuve seulement
+            # (LBDF_PREUVE_PROXY) : une voix par adresse aux votes (H-04).
             - --entete-ip
             - x-real-ip
             {{- /* Liste par défaut (base seul) : rien d'ajouté, le gabarit du pod ne change pas (H-01). */}}
@@ -70,6 +70,8 @@ spec:
             - { name: SAUVEGARDES, value: /state/instantanes }
             - { name: LBDF_INSTANTANES_PERIODE, value: {{ .Values.server.instantanes.periode | toString | quote }} }
             - { name: LBDF_INSTANTANES_GARDES, value: {{ .Values.server.instantanes.gardes | toString | quote }} }
+            # Preuve que Traefik joint à chaque connexion (preuve-proxy.yaml).
+            - { name: LBDF_PREUVE_PROXY, valueFrom: { secretKeyRef: { name: preuve-proxy, key: preuve } } }
             # Joueurs au plus et débit visé par client (H-05).
             - { name: LBDF_JOUEURS_MAX, value: {{ .Values.server.joueursMax | toString | quote }} }
             - { name: LBDF_DEBIT_CLIENT, value: {{ .Values.server.debitClient | toString | quote }} }
