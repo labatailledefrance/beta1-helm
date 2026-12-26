@@ -75,6 +75,9 @@ spec:
             # Joueurs au plus et débit visé par client (H-05).
             - { name: LBDF_JOUEURS_MAX, value: {{ .Values.server.joueursMax | toString | quote }} }
             - { name: LBDF_DEBIT_CLIENT, value: {{ .Values.server.debitClient | toString | quote }} }
+            # Filtre du journal (H-08), relu à chaud : un dossier monté, pas un subPath, que
+            # Kubernetes ne mettrait pas à jour.
+            - { name: LBDF_JOURNAL_FILTRE, value: /journal/filtre }
             {{- with .Values.server.otel }}
             {{- if .actif }}
             # Télémétrie (H-08) : allumée, vers la destination de l'administrateur.
@@ -97,6 +100,7 @@ spec:
             - { name: state, mountPath: /state }
             - { name: tiles, mountPath: /tiles, readOnly: true }
             - { name: meteo, mountPath: /meteo, readOnly: true }
+            - { name: journal, mountPath: /journal, readOnly: true }
             # Chaque mod de l'opérateur à côté de /mods/base, dans l'image
             # (MODS=/mods) : un sous-dossier de la PVC par mod listé.
             {{- range $mods }}
@@ -105,6 +109,7 @@ spec:
       volumes:
         - { name: tiles, persistentVolumeClaim: { claimName: tiles, readOnly: true } }
         - { name: meteo, persistentVolumeClaim: { claimName: meteo, readOnly: true } }
+        - { name: journal, configMap: { name: journal } }
         {{- if $mods }}
         - { name: mods, persistentVolumeClaim: { claimName: mods, readOnly: true } }
         {{- end }}
@@ -114,6 +119,17 @@ spec:
         accessModes: [ReadWriteOnce]
         storageClassName: {{ .Values.server.persistence.storageClass }}
         resources: { requests: { storage: {{ .Values.server.persistence.size }} } }
+---
+# Filtre du journal (H-08). Pas de hash de son contenu dans le gabarit du pod : le changer ne
+# redémarre rien, le serveur relit le fichier.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: journal
+  labels:
+    {{- include "game.labels" . | nindent 4 }}
+data:
+  filtre: {{ .Values.server.journal.filtre | quote }}
 ---
 apiVersion: v1
 kind: Service

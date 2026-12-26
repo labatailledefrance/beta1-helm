@@ -45,13 +45,21 @@ https://signoz.labatailledefrance.fr (l'hôte est dans `exposition-signoz.yaml` 
 Les fichiers de `tableaux/` sont au format v6 de SigNoz, celui de son API v2 (et de l'outil `signoz_create_dashboard` de son serveur MCP). Avec une clé d'API d'un compte de service de rôle *signoz-editor* (*Settings*, *Service Accounts*) :
 
 ```
-curl -X POST https://signoz.labatailledefrance.fr/api/v2/dashboards -H "SIGNOZ-API-KEY: $(cat cle-signoz)" \
-  -H 'Content-Type: application/json' --data-binary @observabilite/tableaux/sante-du-serveur.json
+for t in sante-du-serveur monde economie; do
+  curl -X POST https://signoz.labatailledefrance.fr/api/v2/dashboards -H "SIGNOZ-API-KEY: $(cat cle-signoz)" \
+    -H 'Content-Type: application/json' --data-binary @observabilite/tableaux/$t.json
+done
 ```
 
 Le choix *environnement* en tête filtre sur `deployment.environment.name`. Les panneaux des joueurs et du débit restent vides tant que personne ne s'est connecté.
 
 - `sante-du-serveur.json` : cadence du temps, durée du tick (p50, p99, max) face au budget de 50 ms, retard du monde, phases (durée, cœurs), attente des tâches de fond, joueurs, débit par type de message et par client face à l'objectif de 60 ko/s, pertes, départs, entités, tiles actives, processus, instantanés.
+- `monde.json` : zombies par état, éliminés, communes, corps, unités, colons, alertes, feu.
+- `economie.json` : stocks des dépôts, constructions, usines, centrales, calculs de fond en cours, âge des prévisions météo.
+
+## Chercher dans le journal
+
+Chaque ligne porte le tick (`lbdf.tick`). Le numéro de l'entité dont elle parle est dans le champ `numero` : `numero = 1234` donne la vie d'une unité, d'un aéronef, d'un navire, d'un train ou d'une construction. Un joueur y a un pseudonyme (`joueur`), différent chaque jour ; jamais une adresse. Le domaine est dans `scope_name` (`beta1_server::sante`). Pour en dire plus sur l'un d'eux, sans redémarrer : `server.journal.filtre` ([README du chart](../README.md#journal)).
 
 ## Rétention
 

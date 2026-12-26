@@ -33,6 +33,12 @@ server:
     #   OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=prod
     # Le chart ajoute k8s.namespace.name et k8s.pod.name aux attributs.
     env: {}
+  # Journal du serveur (H-08) : filtre à la syntaxe de RUST_LOG, par exemple
+  # `info,beta1_server::sante=debug` pour suivre un domaine de près. Vide :
+  # `info`. Le changer ne redémarre pas le serveur : il le relit en une à deux
+  # minutes (le temps que Kubernetes mette le fichier à jour dans le pod).
+  journal:
+    filtre: ""
   # Joueurs connectés au plus (H-05 : objectif de 1 000) ; au-delà, le client
   # reçoit « serveur plein ». 0 : sans limite.
   joueursMax: 1000

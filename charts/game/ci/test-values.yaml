@@ -8,6 +8,8 @@ server:
     env:
       OTEL_EXPORTER_OTLP_ENDPOINT: http://signoz-otel-collector.signoz:4318
       OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=ci
+  journal:
+    filtre: info,beta1_server::sante=debug
 donnees:
   image:
     digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
