@@ -36,6 +36,7 @@ filtrage/                  image `filtrage` : attend que les NetworkPolicies s'a
 | `server.threads` | threads de la simulation | `16` |
 | `server.persistence.size` | volume du serveur (instantanés du monde, archives des mondes finis à vider par l'opérateur) | `20Gi` |
 | `server.otel.actif`, `server.otel.env` | télémétrie du serveur (journaux et métriques en OpenTelemetry) et ses variables `OTEL_*` (destination, attributs…) ; la sortie du pod vers la destination s'ouvre par une NetworkPolicy à part (voir « Télémétrie ») | `false`, `{}` |
+| `server.journal.filtre` | filtre du journal du serveur, à la syntaxe de `RUST_LOG` ; le changer ne redémarre pas le serveur (voir « Journal ») ; vide : `info` | `""` |
 | `server.joueursMax` | joueurs connectés au plus ; au-delà, « serveur plein » ; `0` : sans limite | `1000` |
 | `server.debitClient` | débit visé par client (octets/s, de 10 000 à 1 000 000) : les budgets d'envoi de chaque message en suivent | `60000` |
 | `server.instantanes.periode`, `server.instantanes.gardes` | un instantané du monde toutes les N minutes ; les N plus récents gardés (l'archive d'une partie finie ne s'efface jamais) | `5`, `3` |
@@ -111,6 +112,15 @@ Le serveur exporte ses journaux et ses métriques en OTLP HTTP quand `server.ote
 helm upgrade game … --reuse-values --set server.otel.actif=true \
   --set-string server.otel.env.OTEL_EXPORTER_OTLP_ENDPOINT=http://signoz-otel-collector.signoz:4318 \
   --set-string server.otel.env.OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=prod
+```
+
+### Journal
+
+`server.journal.filtre` règle ce que dit le journal du serveur, domaine par domaine, sans le redémarrer : le chart le met dans la ConfigMap `journal`, montée dans le pod, que le serveur relit. Le changement prend une à deux minutes ; le serveur le dit au journal. Pour suivre la santé de près, puis revenir au filtre par défaut :
+
+```
+helm upgrade game … --reuse-values --set-string 'server.journal.filtre=info\,beta1_server::sante=debug'
+helm upgrade game … --reuse-values --set-string server.journal.filtre=
 ```
 
 ## Compilation

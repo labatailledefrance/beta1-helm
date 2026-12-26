@@ -1,0 +1,555 @@
+{
+  "schemaVersion": "v6",
+  "generateName": true,
+  "tags": [
+    {
+      "key": "projet",
+      "value": "lbdf"
+    }
+  ],
+  "spec": {
+    "display": {
+      "name": "LBDF : économie et calculs",
+      "description": "Dépôts, constructions, énergie, usines, calculs de fond, météo (H-08)."
+    },
+    "duration": "3h",
+    "variables": [
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "name": "environnement",
+          "display": {
+            "name": "Environnement",
+            "description": "Environnement du monde (deployment.environment.name, posé par l'administrateur)"
+          },
+          "allowMultiple": false,
+          "allowAllValue": false,
+          "sort": "alphabetical-asc",
+          "plugin": {
+            "kind": "signoz/DynamicVariable",
+            "spec": {
+              "name": "deployment.environment.name",
+              "signal": "metrics"
+            }
+          }
+        }
+      }
+    ],
+    "panels": {
+      "stocks-des-depots-par-ressource": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Stocks des dépôts, par ressource",
+            "description": "Chaque ressource dans son unité : filtrer la légende pour en comparer."
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.depots.stocks",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.depots.stocks))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "groupBy": [
+                      {
+                        "name": "ressource",
+                        "fieldContext": "attribute",
+                        "fieldDataType": "string"
+                      }
+                    ],
+                    "legend": "{{ressource}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "depots": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Dépôts",
+            "description": ""
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.depots",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.depots))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "legend": "dépôts"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "constructions-par-etat": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Constructions, par état",
+            "description": "Bloquée : un chantier qui n'avance plus."
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.constructions",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.constructions))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "groupBy": [
+                      {
+                        "name": "etat",
+                        "fieldContext": "attribute",
+                        "fieldDataType": "string"
+                      }
+                    ],
+                    "legend": "{{etat}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "usines-par-etat": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Usines, par état",
+            "description": "En marche, ou ce qui les arrête."
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.usines",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.usines))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "groupBy": [
+                      {
+                        "name": "etat",
+                        "fieldContext": "attribute",
+                        "fieldDataType": "string"
+                      }
+                    ],
+                    "legend": "{{etat}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "centrales-par-etat": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Centrales, par état",
+            "description": ""
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.centrales",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.centrales))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "groupBy": [
+                      {
+                        "name": "etat",
+                        "fieldContext": "attribute",
+                        "fieldDataType": "string"
+                      }
+                    ],
+                    "legend": "{{etat}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "calculs-de-fond-en-cours": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Calculs de fond en cours",
+            "description": "Itinéraires routiers et maritimes."
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.taches",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.taches))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "groupBy": [
+                      {
+                        "name": "tache",
+                        "fieldContext": "attribute",
+                        "fieldDataType": "string"
+                      }
+                    ],
+                    "legend": "{{tache}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "age-des-previsions-meteo": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Âge des prévisions météo",
+            "description": ""
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              },
+              "formatting": {
+                "unit": "s"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.meteo.age",
+                        "spaceAggregation": "max",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "max(latest(lbdf.meteo.age))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "legend": "âge"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "layouts": [
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Logistique",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "content": {
+                "$ref": "#/spec/panels/stocks-des-depots-par-ressource"
+              },
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 6
+            },
+            {
+              "content": {
+                "$ref": "#/spec/panels/depots"
+              },
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 6
+            },
+            {
+              "content": {
+                "$ref": "#/spec/panels/constructions-par-etat"
+              },
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 6
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Production",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "content": {
+                "$ref": "#/spec/panels/usines-par-etat"
+              },
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 6
+            },
+            {
+              "content": {
+                "$ref": "#/spec/panels/centrales-par-etat"
+              },
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 6
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Calculs et données",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "content": {
+                "$ref": "#/spec/panels/calculs-de-fond-en-cours"
+              },
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 6
+            },
+            {
+              "content": {
+                "$ref": "#/spec/panels/age-des-previsions-meteo"
+              },
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 6
+            }
+          ]
+        }
+      }
+    ],
+    "links": []
+  }
+}

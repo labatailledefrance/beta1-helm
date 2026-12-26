@@ -1,0 +1,765 @@
+{
+  "schemaVersion": "v6",
+  "generateName": true,
+  "tags": [
+    {
+      "key": "projet",
+      "value": "lbdf"
+    }
+  ],
+  "spec": {
+    "display": {
+      "name": "LBDF : le monde",
+      "description": "Ce que contient le monde : zombies, communes, forces, colons, alertes, feu (H-08)."
+    },
+    "duration": "3h",
+    "variables": [
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "name": "environnement",
+          "display": {
+            "name": "Environnement",
+            "description": "Environnement du monde (deployment.environment.name, posé par l'administrateur)"
+          },
+          "allowMultiple": false,
+          "allowAllValue": false,
+          "sort": "alphabetical-asc",
+          "plugin": {
+            "kind": "signoz/DynamicVariable",
+            "spec": {
+              "name": "deployment.environment.name",
+              "signal": "metrics"
+            }
+          }
+        }
+      }
+    ],
+    "panels": {
+      "zombies-en-vie-par-etat": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Zombies en vie, par état",
+            "description": "Inertes : dans les tiles endormies, comptés sans être simulés un par un."
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.zombies",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.zombies))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "groupBy": [
+                      {
+                        "name": "etat",
+                        "fieldContext": "attribute",
+                        "fieldDataType": "string"
+                      }
+                    ],
+                    "legend": "{{etat}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "zombies-elimines-par-seconde": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Zombies éliminés par seconde",
+            "description": ""
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.zombies.elimines",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "rate"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(rate(lbdf.zombies.elimines))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "legend": "éliminés"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "communes-par-etat": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Communes, par état",
+            "description": "Les couleurs de la vue contrôle (C-02)."
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.communes",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.communes))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "groupBy": [
+                      {
+                        "name": "etat",
+                        "fieldContext": "attribute",
+                        "fieldDataType": "string"
+                      }
+                    ],
+                    "legend": "{{etat}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "corps-au-sol": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Corps au sol",
+            "description": ""
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.corps",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.corps))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "legend": "corps"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "corps-incineres-par-seconde": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Corps incinérés par seconde",
+            "description": ""
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.corps.incineres",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "rate"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(rate(lbdf.corps.incineres))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "legend": "incinérés"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "unites-par-genre": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Unités, par genre",
+            "description": ""
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.unites",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.unites))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "groupBy": [
+                      {
+                        "name": "genre",
+                        "fieldContext": "attribute",
+                        "fieldDataType": "string"
+                      }
+                    ],
+                    "legend": "{{genre}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "colons-par-etat": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Colons, par état",
+            "description": ""
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.colons",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.colons))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "groupBy": [
+                      {
+                        "name": "etat",
+                        "fieldContext": "attribute",
+                        "fieldDataType": "string"
+                      }
+                    ],
+                    "legend": "{{etat}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "alertes-en-cours-par-genre": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Alertes en cours, par genre",
+            "description": "Celles que voient les joueurs (D-04)."
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.alertes",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.alertes))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "groupBy": [
+                      {
+                        "name": "genre",
+                        "fieldContext": "attribute",
+                        "fieldDataType": "string"
+                      }
+                    ],
+                    "legend": "{{genre}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "cases-de-vegetation-en-feu-ou-brulees": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Cases de végétation en feu ou brûlées",
+            "description": "Cases de 2 m (A-06)."
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.feu.cases",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.feu.cases))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "groupBy": [
+                      {
+                        "name": "etat",
+                        "fieldContext": "attribute",
+                        "fieldDataType": "string"
+                      }
+                    ],
+                    "legend": "{{etat}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "batiments-en-feu-ou-brules": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Bâtiments en feu ou brûlés",
+            "description": ""
+          },
+          "links": [],
+          "plugin": {
+            "kind": "signoz/TimeSeriesPanel",
+            "spec": {
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "time_series",
+              "spec": {
+                "name": "A",
+                "plugin": {
+                  "kind": "signoz/BuilderQuery",
+                  "spec": {
+                    "name": "A",
+                    "signal": "metrics",
+                    "aggregations": [
+                      {
+                        "metricName": "lbdf.feu.batiments",
+                        "spaceAggregation": "sum",
+                        "timeAggregation": "latest"
+                      }
+                    ],
+                    "filter": {
+                      "expression": "deployment.environment.name = $environnement"
+                    },
+                    "limit": 100,
+                    "order": [
+                      {
+                        "key": {
+                          "name": "sum(latest(lbdf.feu.batiments))"
+                        },
+                        "direction": "desc"
+                      }
+                    ],
+                    "groupBy": [
+                      {
+                        "name": "etat",
+                        "fieldContext": "attribute",
+                        "fieldDataType": "string"
+                      }
+                    ],
+                    "legend": "{{etat}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "layouts": [
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Zombies",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "content": {
+                "$ref": "#/spec/panels/zombies-en-vie-par-etat"
+              },
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 6
+            },
+            {
+              "content": {
+                "$ref": "#/spec/panels/zombies-elimines-par-seconde"
+              },
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 6
+            },
+            {
+              "content": {
+                "$ref": "#/spec/panels/communes-par-etat"
+              },
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 6
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Corps",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "content": {
+                "$ref": "#/spec/panels/corps-au-sol"
+              },
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 6
+            },
+            {
+              "content": {
+                "$ref": "#/spec/panels/corps-incineres-par-seconde"
+              },
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 6
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Forces et colons",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "content": {
+                "$ref": "#/spec/panels/unites-par-genre"
+              },
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 6
+            },
+            {
+              "content": {
+                "$ref": "#/spec/panels/colons-par-etat"
+              },
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 6
+            },
+            {
+              "content": {
+                "$ref": "#/spec/panels/alertes-en-cours-par-genre"
+              },
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 6
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Feu",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "content": {
+                "$ref": "#/spec/panels/cases-de-vegetation-en-feu-ou-brulees"
+              },
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 6
+            },
+            {
+              "content": {
+                "$ref": "#/spec/panels/batiments-en-feu-ou-brules"
+              },
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 6
+            }
+          ]
+        }
+      }
+    ],
+    "links": []
+  }
+}
