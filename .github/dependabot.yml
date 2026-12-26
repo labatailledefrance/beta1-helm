@@ -1,4 +1,11 @@
 version: 2
+# Identifiants de dhi.io : secrets Dependabot (distincts des secrets Actions).
+registries:
+  dhi:
+    type: docker-registry
+    url: dhi.io
+    username: ${{ secrets.DHI_USERNAME }}
+    password: ${{ secrets.DHI_TOKEN }}
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -7,3 +14,7 @@ updates:
     groups:
       workflows-du-projet:
         patterns: ["labatailledefrance/*"]
+  - package-ecosystem: docker
+    directories: [/donnees, /filtrage]
+    registries: [dhi]
+    schedule: { interval: weekly }

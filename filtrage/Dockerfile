@@ -5,7 +5,7 @@
 # soit bloquée, puis rend la main au conteneur du Job.
 # busybox durcie de dhi.io, republiée sur ghcr.io : le cluster ne s'authentifie
 # pas à dhi.io.
-FROM dhi.io/busybox:1.37@sha256:1177ea69ce5fc40f12756366235ded4c3a69d4d9629d73512e5136c9b1b6bd89
+FROM dhi.io/busybox:1.37@sha256:b20f1a068c4134ec2358701edb122e6634a452883acd11ebaf71c40714e966d6
 COPY --chmod=0555 attendre-filtrage.sh /usr/local/bin/attendre-filtrage
 USER 65532:65532
 ENTRYPOINT ["/usr/local/bin/attendre-filtrage"]
