@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "v2alpha1",
+  "alert": "LBDF : météo en retard",
+  "description": "Âge du calcul des prévisions. Quatre calculs par jour, publiés quelques heures plus tard : 18 h, c'est au moins un calcul manqué.",
+  "alertType": "METRIC_BASED_ALERT",
+  "ruleType": "threshold_rule",
+  "labels": {
+    "projet": "lbdf",
+    "severity": "critical"
+  },
+  "annotations": {
+    "summary": "Les prévisions météo ne se renouvellent plus",
+    "description": "Monde {{$deployment.environment.name}} : prévisions calculées il y a {{$value}}. Voir les Jobs du CronJob meteo."
+  },
+  "condition": {
+    "compositeQuery": {
+      "queryType": "builder",
+      "panelType": "graph",
+      "unit": "s",
+      "queries": [
+        {
+          "type": "builder_query",
+          "spec": {
+            "name": "A",
+            "signal": "metrics",
+            "stepInterval": 60,
+            "aggregations": [
+              {
+                "metricName": "lbdf.meteo.age",
+                "spaceAggregation": "max",
+                "timeAggregation": "max"
+              }
+            ],
+            "groupBy": [
+              {
+                "name": "deployment.environment.name",
+                "fieldContext": "resource",
+                "fieldDataType": "string"
+              }
+            ],
+            "legend": "{{deployment.environment.name}}",
+            "filter": {
+              "expression": "service.name = 'lbdf-serveur'"
+            }
+          }
+        }
+      ]
+    },
+    "selectedQueryName": "A",
+    "thresholds": {
+      "kind": "basic",
+      "spec": [
+        {
+          "name": "critical",
+          "op": "above",
+          "matchType": "all_the_times",
+          "target": 129600,
+          "channels": [
+            "alertes"
+          ]
+        },
+        {
+          "name": "warning",
+          "op": "above",
+          "matchType": "all_the_times",
+          "target": 64800,
+          "channels": [
+            "alertes"
+          ]
+        }
+      ]
+    }
+  },
+  "evaluation": {
+    "kind": "rolling",
+    "spec": {
+      "evalWindow": "15m",
+      "frequency": "1m"
+    }
+  },
+  "notificationSettings": {
+    "groupBy": [
+      "deployment.environment.name"
+    ],
+    "renotify": {
+      "enabled": true,
+      "interval": "12h",
+      "alertStates": [
+        "firing"
+      ]
+    }
+  }
+}

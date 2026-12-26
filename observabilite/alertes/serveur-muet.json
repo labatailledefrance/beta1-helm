@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "v2alpha1",
+  "alert": "LBDF : serveur muet",
+  "description": "Plus aucune métrique du serveur depuis 10 min : arrêté, bloqué, ou collecteur injoignable.",
+  "alertType": "METRIC_BASED_ALERT",
+  "ruleType": "threshold_rule",
+  "labels": {
+    "projet": "lbdf",
+    "severity": "critical"
+  },
+  "annotations": {
+    "summary": "Le serveur ne donne plus signe de vie",
+    "description": "Aucune métrique depuis 10 min. Voir le pod (kubectl get pods, logs) et le collecteur."
+  },
+  "condition": {
+    "compositeQuery": {
+      "queryType": "builder",
+      "panelType": "graph",
+      "queries": [
+        {
+          "type": "builder_query",
+          "spec": {
+            "name": "A",
+            "signal": "metrics",
+            "stepInterval": 60,
+            "aggregations": [
+              {
+                "metricName": "lbdf.tick",
+                "spaceAggregation": "max",
+                "timeAggregation": "latest"
+              }
+            ],
+            "groupBy": [
+              {
+                "name": "deployment.environment.name",
+                "fieldContext": "resource",
+                "fieldDataType": "string"
+              }
+            ],
+            "legend": "{{deployment.environment.name}}",
+            "filter": {
+              "expression": "service.name = 'lbdf-serveur'"
+            }
+          }
+        }
+      ]
+    },
+    "selectedQueryName": "A",
+    "thresholds": {
+      "kind": "basic",
+      "spec": [
+        {
+          "name": "critical",
+          "op": "below",
+          "matchType": "all_the_times",
+          "target": 0,
+          "channels": [
+            "alertes"
+          ]
+        }
+      ]
+    },
+    "alertOnAbsent": true,
+    "absentFor": 10
+  },
+  "evaluation": {
+    "kind": "rolling",
+    "spec": {
+      "evalWindow": "5m",
+      "frequency": "1m"
+    }
+  },
+  "notificationSettings": {
+    "groupBy": [
+      "deployment.environment.name"
+    ],
+    "renotify": {
+      "enabled": true,
+      "interval": "1h",
+      "alertStates": [
+        "firing",
+        "nodata"
+      ]
+    }
+  }
+}

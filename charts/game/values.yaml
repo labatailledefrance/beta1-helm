@@ -21,8 +21,8 @@ server:
   persistence:
     size: 20Gi
     storageClass: local-path
-  # Télémétrie du serveur (H-08) : journaux et métriques en OpenTelemetry (OTLP
-  # HTTP, protobuf, sans TLS). Éteinte par défaut ; la destination est au choix
+  # Télémétrie du serveur (H-08) : journaux, métriques et traces des ticks lents
+  # en OpenTelemetry (OTLP HTTP, protobuf, sans TLS). Éteinte par défaut ; la destination est au choix
   # de l'administrateur, par les variables standard OTEL_* de `env`, et la
   # sortie du pod vers elle s'ouvre par une NetworkPolicy à part (le chart
   # ferme tout). Éteinte, le gabarit du pod ne change pas (H-01).
@@ -37,8 +37,16 @@ server:
   # `info,beta1_server::sante=debug` pour suivre un domaine de près. Vide :
   # `info`. Le changer ne redémarre pas le serveur : il le relit en une à deux
   # minutes (le temps que Kubernetes mette le fichier à jour dans le pod).
+  # `suivi` : numéros d'unités, d'aéronefs, de navires, de trains ou de
+  # constructions, séparés par des espaces (toujours une chaîne) ; le journal
+  # dit alors chaque changement de chacun. Relu à chaud, comme le filtre.
   journal:
     filtre: ""
+    suivi: ""
+  # Profilage (H-08) : chronomètre chaque système, au bilan du journal, aux
+  # métriques et aux traces. Coûte un peu à chaque tick ; le changer redémarre
+  # le serveur sans remettre le monde à zéro.
+  profilage: false
   # Joueurs connectés au plus (H-05 : objectif de 1 000) ; au-delà, le client
   # reçoit « serveur plein ». 0 : sans limite.
   joueursMax: 1000

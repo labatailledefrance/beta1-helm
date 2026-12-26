@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "v2alpha1",
+  "alert": "LBDF : instantané en retard",
+  "description": "Dernier instantané vieux de plus de 15 min, pour une période de 5 min (server.instantanes.periode) : à adapter avec elle.",
+  "alertType": "METRIC_BASED_ALERT",
+  "ruleType": "threshold_rule",
+  "labels": {
+    "projet": "lbdf",
+    "severity": "critical"
+  },
+  "annotations": {
+    "summary": "Plus d'instantané du monde",
+    "description": "Monde {{$deployment.environment.name}} : dernier instantané il y a {{$value}}. Un arrêt brutal perdrait tout depuis : voir le disque et le journal (beta1_server::sauvegarde)."
+  },
+  "condition": {
+    "compositeQuery": {
+      "queryType": "builder",
+      "panelType": "graph",
+      "unit": "s",
+      "queries": [
+        {
+          "type": "builder_query",
+          "spec": {
+            "name": "A",
+            "signal": "metrics",
+            "stepInterval": 60,
+            "aggregations": [
+              {
+                "metricName": "lbdf.instantane.age",
+                "spaceAggregation": "max",
+                "timeAggregation": "max"
+              }
+            ],
+            "groupBy": [
+              {
+                "name": "deployment.environment.name",
+                "fieldContext": "resource",
+                "fieldDataType": "string"
+              }
+            ],
+            "legend": "{{deployment.environment.name}}",
+            "filter": {
+              "expression": "service.name = 'lbdf-serveur'"
+            }
+          }
+        }
+      ]
+    },
+    "selectedQueryName": "A",
+    "thresholds": {
+      "kind": "basic",
+      "spec": [
+        {
+          "name": "critical",
+          "op": "above",
+          "matchType": "all_the_times",
+          "target": 900,
+          "channels": [
+            "alertes"
+          ]
+        }
+      ]
+    }
+  },
+  "evaluation": {
+    "kind": "rolling",
+    "spec": {
+      "evalWindow": "5m",
+      "frequency": "1m"
+    }
+  },
+  "notificationSettings": {
+    "groupBy": [
+      "deployment.environment.name"
+    ],
+    "renotify": {
+      "enabled": true,
+      "interval": "4h",
+      "alertStates": [
+        "firing"
+      ]
+    }
+  }
+}

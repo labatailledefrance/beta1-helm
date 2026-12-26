@@ -8,6 +8,7 @@ entree-signoz.yaml     NetworkPolicies du namespace signoz : seuls les serveurs 
 exposition-signoz.yaml Traefik : interface en HTTPS (Let's Encrypt), débit limité, collecteur fermé
 sortie-otel.yaml       NetworkPolicy d'un monde : sortie du serveur vers le collecteur
 tableaux/              tableaux de bord SigNoz (JSON, format v6)
+alertes/               règles d'alerte SigNoz (JSON, format v2alpha1)
 ```
 
 ## Installer
@@ -57,9 +58,36 @@ Le choix *environnement* en tête filtre sur `deployment.environment.name`. Les 
 - `monde.json` : zombies par état, éliminés, communes, corps, unités, colons, alertes, feu.
 - `economie.json` : stocks des dépôts, constructions, usines, centrales, calculs de fond en cours, âge des prévisions météo.
 
+## Alertes
+
+Les règles de `alertes/` envoient au canal nommé `alertes`, à créer d'abord dans SigNoz (*Settings*, *Notification Channels*) : une règle dont le canal n'existe pas est refusée. Pour un salon Discord : un canal de type *Slack*, dont l'adresse est celle du webhook du salon suivie de `/slack`. Cette adresse est un secret : elle reste dans SigNoz, jamais dans un dépôt. Puis, avec la même clé d'API :
+
+```
+for a in observabilite/alertes/*.json; do
+  curl -X POST https://signoz.labatailledefrance.fr/api/v2/rules -H "SIGNOZ-API-KEY: $(cat cle-signoz)" \
+    -H 'Content-Type: application/json' --data-binary @$a
+done
+```
+
+| Règle | Se déclenche quand |
+|---|---|
+| `serveur-muet` | plus aucune métrique depuis 10 min |
+| `temps-ralenti` | la cadence du temps, en moyenne sur 5 min, est sous 95 % (attention) ou 80 % (critique) |
+| `tick-long` | le p99 d'un tick dépasse son budget (50 ms) 5 min d'affilée |
+| `instantane-en-retard` | le dernier instantané a plus de 15 min, pour une période de 5 |
+| `memoire` | le serveur occupe plus de 85 % de sa limite (16 Gio) |
+| `meteo-en-retard` | les prévisions ont été calculées il y a plus de 18 h (attention) ou 36 h (critique) |
+| `erreurs-au-journal` | une ligne `ERROR` au journal |
+
+Les seuils de `instantane-en-retard` et de `memoire` suivent les valeurs par défaut du chart : les adapter avec `server.instantanes.periode` et `server.resources.limits.memory`. Un déploiement coupe les métriques le temps du démarrage : au-delà de 10 min, `serveur-muet` prévient.
+
+## Traces
+
+Seuls les ticks qui dépassent leur budget en laissent une (*Traces*, service `lbdf-serveur`, span `tick`), une par seconde au plus : ses phases et, dans chacune, ce qui a duré. Avec `server.profilage`, chaque système y est.
+
 ## Chercher dans le journal
 
-Chaque ligne porte le tick (`lbdf.tick`). Le numéro de l'entité dont elle parle est dans le champ `numero` : `numero = 1234` donne la vie d'une unité, d'un aéronef, d'un navire, d'un train ou d'une construction. Un joueur y a un pseudonyme (`joueur`), différent chaque jour ; jamais une adresse. Le domaine est dans `scope_name` (`beta1_server::sante`). Pour en dire plus sur l'un d'eux, sans redémarrer : `server.journal.filtre` ([README du chart](../README.md#journal)).
+Chaque ligne porte le tick (`lbdf.tick`). Le numéro de l'entité dont elle parle est dans le champ `numero` : `numero = 1234` donne la vie d'une unité, d'un aéronef, d'un navire, d'un train ou d'une construction. Un joueur y a un pseudonyme (`joueur`), différent chaque jour ; jamais une adresse. Le domaine est dans `scope_name` (`beta1_server::sante`). Pour en dire plus sur l'un d'eux, sans redémarrer : `server.journal.filtre` et `server.journal.suivi` ([README du chart](../README.md#journal)).
 
 ## Rétention
 
