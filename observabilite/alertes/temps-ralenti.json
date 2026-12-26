@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "v2alpha1",
+  "alert": "LBDF : temps ralenti",
+  "description": "Cadence du temps, en moyenne sur 5 min (A-02) : un à-coup isolé ou un démarrage n'y suffisent pas.",
+  "alertType": "METRIC_BASED_ALERT",
+  "ruleType": "threshold_rule",
+  "labels": {
+    "projet": "lbdf",
+    "severity": "critical"
+  },
+  "annotations": {
+    "summary": "Le temps du jeu ralentit",
+    "description": "Monde {{$deployment.environment.name}} : cadence moyenne de {{$value}} sur 5 min. Phases et attentes : tableau « santé du serveur » ; ticks lents : traces."
+  },
+  "condition": {
+    "compositeQuery": {
+      "queryType": "builder",
+      "panelType": "graph",
+      "unit": "percent",
+      "queries": [
+        {
+          "type": "builder_query",
+          "spec": {
+            "name": "A",
+            "signal": "metrics",
+            "stepInterval": 60,
+            "aggregations": [
+              {
+                "metricName": "lbdf.cadence",
+                "spaceAggregation": "min",
+                "timeAggregation": "avg"
+              }
+            ],
+            "groupBy": [
+              {
+                "name": "deployment.environment.name",
+                "fieldContext": "resource",
+                "fieldDataType": "string"
+              }
+            ],
+            "legend": "{{deployment.environment.name}}",
+            "filter": {
+              "expression": "service.name = 'lbdf-serveur'"
+            }
+          }
+        }
+      ]
+    },
+    "selectedQueryName": "A",
+    "thresholds": {
+      "kind": "basic",
+      "spec": [
+        {
+          "name": "critical",
+          "op": "below",
+          "matchType": "on_average",
+          "target": 80,
+          "channels": [
+            "alertes"
+          ]
+        },
+        {
+          "name": "warning",
+          "op": "below",
+          "matchType": "on_average",
+          "target": 95,
+          "channels": [
+            "alertes"
+          ]
+        }
+      ]
+    }
+  },
+  "evaluation": {
+    "kind": "rolling",
+    "spec": {
+      "evalWindow": "5m",
+      "frequency": "1m"
+    }
+  },
+  "notificationSettings": {
+    "groupBy": [
+      "deployment.environment.name"
+    ],
+    "renotify": {
+      "enabled": true,
+      "interval": "4h",
+      "alertStates": [
+        "firing"
+      ]
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "v2alpha1",
+  "alert": "LBDF : tick hors budget",
+  "description": "p99 de la durée d'un tick au-dessus du budget (50 ms) pendant 5 min sans répit.",
+  "alertType": "METRIC_BASED_ALERT",
+  "ruleType": "threshold_rule",
+  "labels": {
+    "projet": "lbdf",
+    "severity": "warning"
+  },
+  "annotations": {
+    "summary": "Des ticks dépassent leur budget",
+    "description": "Monde {{$deployment.environment.name}} : p99 à {{$value}} depuis 5 min (budget : 50 ms). Phases et attentes : tableau « santé du serveur » ; ticks lents : traces."
+  },
+  "condition": {
+    "compositeQuery": {
+      "queryType": "builder",
+      "panelType": "graph",
+      "unit": "s",
+      "queries": [
+        {
+          "type": "builder_query",
+          "spec": {
+            "name": "A",
+            "signal": "metrics",
+            "stepInterval": 60,
+            "aggregations": [
+              {
+                "metricName": "lbdf.tick.duree.bucket",
+                "spaceAggregation": "p99"
+              }
+            ],
+            "groupBy": [
+              {
+                "name": "deployment.environment.name",
+                "fieldContext": "resource",
+                "fieldDataType": "string"
+              }
+            ],
+            "legend": "{{deployment.environment.name}}",
+            "filter": {
+              "expression": "service.name = 'lbdf-serveur'"
+            }
+          }
+        }
+      ]
+    },
+    "selectedQueryName": "A",
+    "thresholds": {
+      "kind": "basic",
+      "spec": [
+        {
+          "name": "warning",
+          "op": "above",
+          "matchType": "all_the_times",
+          "target": 0.05,
+          "channels": [
+            "alertes"
+          ]
+        }
+      ]
+    }
+  },
+  "evaluation": {
+    "kind": "rolling",
+    "spec": {
+      "evalWindow": "5m",
+      "frequency": "1m"
+    }
+  },
+  "notificationSettings": {
+    "groupBy": [
+      "deployment.environment.name"
+    ],
+    "renotify": {
+      "enabled": true,
+      "interval": "4h",
+      "alertStates": [
+        "firing"
+      ]
+    }
+  }
+}

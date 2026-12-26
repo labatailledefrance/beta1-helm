@@ -34,9 +34,11 @@ filtrage/                  image `filtrage` : attend que les NetworkPolicies s'a
 | `site` | adresse vers laquelle renvoie le reste de l'hôte | `https://labatailledefrance.fr/` |
 | `server.image.digest`, `donnees.image.digest`, `datachain.image.digest`, `assets.image.digest`, `filtrage.image.digest` | digests des images (`sha256:…`), obligatoires : jamais de tag | `""` |
 | `server.threads` | threads de la simulation | `16` |
-| `server.persistence.size` | volume du serveur (instantanés du monde, archives des mondes finis à vider par l'opérateur) | `20Gi` |
-| `server.otel.actif`, `server.otel.env` | télémétrie du serveur (journaux et métriques en OpenTelemetry) et ses variables `OTEL_*` (destination, attributs…) ; la sortie du pod vers la destination s'ouvre par une NetworkPolicy à part (voir « Télémétrie ») | `false`, `{}` |
+| `server.persistence.size` | volume du serveur (instantanés du monde ; archives des mondes finis et parties enregistrées, à vider par l'opérateur) | `20Gi` |
+| `server.otel.actif`, `server.otel.env` | télémétrie du serveur (journaux, métriques et traces des ticks lents en OpenTelemetry) et ses variables `OTEL_*` (destination, attributs…) ; la sortie du pod vers la destination s'ouvre par une NetworkPolicy à part (voir « Télémétrie ») | `false`, `{}` |
 | `server.journal.filtre` | filtre du journal du serveur, à la syntaxe de `RUST_LOG` ; le changer ne redémarre pas le serveur (voir « Journal ») ; vide : `info` | `""` |
+| `server.journal.suivi` | numéros des entités dont le journal dit chaque changement, séparés par des espaces ; ne redémarre pas le serveur non plus (voir « Journal ») | `""` |
+| `server.profilage` | chronomètre chaque système du serveur (bilan du journal, métriques, traces) ; le changer redémarre le serveur sans remettre le monde à zéro | `false` |
 | `server.joueursMax` | joueurs connectés au plus ; au-delà, « serveur plein » ; `0` : sans limite | `1000` |
 | `server.debitClient` | débit visé par client (octets/s, de 10 000 à 1 000 000) : les budgets d'envoi de chaque message en suivent | `60000` |
 | `server.instantanes.periode`, `server.instantanes.gardes` | un instantané du monde toutes les N minutes ; les N plus récents gardés (l'archive d'une partie finie ne s'efface jamais) | `5`, `3` |
@@ -106,7 +108,7 @@ sudo chown -R 65532:65532 "$DIR"
 
 ### Télémétrie
 
-Le serveur exporte ses journaux et ses métriques en OTLP HTTP quand `server.otel.actif` est vrai, vers la destination choisie par les variables standard d'OpenTelemetry de `server.otel.env` ([README du serveur](https://github.com/labatailledefrance/beta1-server/blob/main/README.md#télémétrie)). Le chart ajoute `k8s.namespace.name` et `k8s.pod.name` aux attributs. Comme toutes les sorties sont fermées, ouvrir celle vers la destination par une NetworkPolicy dans le namespace du monde. [observabilite/](observabilite/README.md) décrit un exemple complet : SigNoz dans son namespace, ses NetworkPolicies et ses tableaux de bord.
+Le serveur exporte ses journaux, ses métriques et les traces de ses ticks lents en OTLP HTTP quand `server.otel.actif` est vrai, vers la destination choisie par les variables standard d'OpenTelemetry de `server.otel.env` ([README du serveur](https://github.com/labatailledefrance/beta1-server/blob/main/README.md#télémétrie)). Le chart ajoute `k8s.namespace.name` et `k8s.pod.name` aux attributs. Comme toutes les sorties sont fermées, ouvrir celle vers la destination par une NetworkPolicy dans le namespace du monde. [observabilite/](observabilite/README.md) décrit un exemple complet : SigNoz dans son namespace, ses NetworkPolicies, ses tableaux de bord et ses alertes.
 
 ```
 helm upgrade game … --reuse-values --set server.otel.actif=true \
@@ -121,6 +123,13 @@ helm upgrade game … --reuse-values --set server.otel.actif=true \
 ```
 helm upgrade game … --reuse-values --set-string 'server.journal.filtre=info\,beta1_server::sante=debug'
 helm upgrade game … --reuse-values --set-string server.journal.filtre=
+```
+
+`server.journal.suivi` marche de même, pour des entités précises : unités, aéronefs, navires, trains ou constructions, par leur numéro. Le journal dit alors chaque changement de chacune (ordre, trajet, cible, santé, carburant…), avec le tick :
+
+```
+helm upgrade game … --reuse-values --set-string 'server.journal.suivi=1234 5678'
+helm upgrade game … --reuse-values --set-string server.journal.suivi=
 ```
 
 ## Compilation

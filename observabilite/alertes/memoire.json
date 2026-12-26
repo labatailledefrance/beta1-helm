@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "v2alpha1",
+  "alert": "LBDF : mémoire du serveur",
+  "description": "Mémoire résidente au-dessus de 85 % de la limite du chart (server.resources.limits.memory, 16 Gio) : à adapter avec elle.",
+  "alertType": "METRIC_BASED_ALERT",
+  "ruleType": "threshold_rule",
+  "labels": {
+    "projet": "lbdf",
+    "severity": "warning"
+  },
+  "annotations": {
+    "summary": "Le serveur approche de sa limite de mémoire",
+    "description": "Monde {{$deployment.environment.name}} : {{$value}} résidents. À la limite, Kubernetes tue le pod, qui reprend au dernier instantané."
+  },
+  "condition": {
+    "compositeQuery": {
+      "queryType": "builder",
+      "panelType": "graph",
+      "unit": "bytes",
+      "queries": [
+        {
+          "type": "builder_query",
+          "spec": {
+            "name": "A",
+            "signal": "metrics",
+            "stepInterval": 60,
+            "aggregations": [
+              {
+                "metricName": "lbdf.processus.memoire",
+                "spaceAggregation": "max",
+                "timeAggregation": "avg"
+              }
+            ],
+            "groupBy": [
+              {
+                "name": "deployment.environment.name",
+                "fieldContext": "resource",
+                "fieldDataType": "string"
+              }
+            ],
+            "legend": "{{deployment.environment.name}}",
+            "filter": {
+              "expression": "service.name = 'lbdf-serveur'"
+            }
+          }
+        }
+      ]
+    },
+    "selectedQueryName": "A",
+    "thresholds": {
+      "kind": "basic",
+      "spec": [
+        {
+          "name": "warning",
+          "op": "above",
+          "matchType": "on_average",
+          "target": 14602888806,
+          "channels": [
+            "alertes"
+          ]
+        }
+      ]
+    }
+  },
+  "evaluation": {
+    "kind": "rolling",
+    "spec": {
+      "evalWindow": "10m",
+      "frequency": "1m"
+    }
+  },
+  "notificationSettings": {
+    "groupBy": [
+      "deployment.environment.name"
+    ],
+    "renotify": {
+      "enabled": true,
+      "interval": "4h",
+      "alertStates": [
+        "firing"
+      ]
+    }
+  }
+}

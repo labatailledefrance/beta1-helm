@@ -75,9 +75,14 @@ spec:
             # Joueurs au plus et débit visé par client (H-05).
             - { name: LBDF_JOUEURS_MAX, value: {{ .Values.server.joueursMax | toString | quote }} }
             - { name: LBDF_DEBIT_CLIENT, value: {{ .Values.server.debitClient | toString | quote }} }
-            # Filtre du journal (H-08), relu à chaud : un dossier monté, pas un subPath, que
-            # Kubernetes ne mettrait pas à jour.
+            # Filtre du journal et entités suivies (H-08), relus à chaud : un dossier monté, pas un
+            # subPath, que Kubernetes ne mettrait pas à jour.
             - { name: LBDF_JOURNAL_FILTRE, value: /journal/filtre }
+            - { name: LBDF_JOURNAL_SUIVI, value: /journal/suivi }
+            {{- if .Values.server.profilage }}
+            # Temps de chaque système (H-08).
+            - { name: LBDF_PROFILAGE, value: "1" }
+            {{- end }}
             {{- with .Values.server.otel }}
             {{- if .actif }}
             # Télémétrie (H-08) : allumée, vers la destination de l'administrateur.
@@ -120,8 +125,8 @@ spec:
         storageClassName: {{ .Values.server.persistence.storageClass }}
         resources: { requests: { storage: {{ .Values.server.persistence.size }} } }
 ---
-# Filtre du journal (H-08). Pas de hash de son contenu dans le gabarit du pod : le changer ne
-# redémarre rien, le serveur relit le fichier.
+# Filtre du journal et entités suivies (H-08). Pas de hash du contenu dans le gabarit du pod : le
+# changer ne redémarre rien, le serveur relit les fichiers.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -130,6 +135,7 @@ metadata:
     {{- include "game.labels" . | nindent 4 }}
 data:
   filtre: {{ .Values.server.journal.filtre | quote }}
+  suivi: {{ .Values.server.journal.suivi | quote }}
 ---
 apiVersion: v1
 kind: Service
