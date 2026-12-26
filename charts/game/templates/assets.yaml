@@ -1,6 +1,7 @@
 # Assets du jeu : téléchargement puis conversion (Blender) dans la PVC
 # « assets », publication adressée par le digest de l'image. Même principe que
 # la chaîne de données : sort aussitôt si la publication est complète.
+# Les assets des mods de l'opérateur (F-03) sont publiés avec ceux de `base`.
 # Poly Pizza refuse les IP de datacenter : les modèles Quaternius se copient
 # sous sources/ avant (README).
 {{- $id := include "game.publication.assets" . }}
@@ -18,6 +19,7 @@ spec:
   {{- $spec | nindent 2 }}
 {{- define "game.job.assets" -}}
 {{- $r := .racine -}}
+{{- $mods := include "game.mods.operateur" $r | fromJsonArray -}}
 backoffLimit: 6
 ttlSecondsAfterFinished: 604800
 template:
@@ -28,7 +30,15 @@ template:
   spec:
     {{- include "game.podSecurity" $r | nindent 4 }}
     restartPolicy: Never
+    {{- if $mods }}
+    initContainers:
+      {{- if $r.Values.filtrage.actif }}
+      {{- include "game.attenteFiltrage.conteneur" $r | nindent 6 }}
+      {{- end }}
+      {{- include "game.attendreMods" $r | nindent 6 }}
+    {{- else }}
     {{- include "game.attenteFiltrage" $r | nindent 4 }}
+    {{- end }}
     containers:
       - name: assets
         image: {{ include "game.image" $r.Values.assets }}
@@ -40,6 +50,10 @@ template:
           - /donnees/publications
           - --publication
           - {{ .id | quote }}
+        {{- if $mods }}
+          - --mods
+          - {{ join "," $r.Values.mods.liste | quote }}
+        {{- end }}
         {{- with $r.Values.assets.sketchfabSecret }}
         env:
           - name: SKETCHFAB_TOKEN
@@ -52,8 +66,14 @@ template:
           - { name: assets, mountPath: /donnees }
           # HOME de Blender, caches des simulations Mantaflow et images des planches d'effets.
           - { name: tmp, mountPath: /tmp }
+        {{- range $mods }}
+          - { name: mods, mountPath: /mods/{{ . }}, subPath: {{ . }}, readOnly: true }
+        {{- end }}
     volumes:
       - { name: assets, persistentVolumeClaim: { claimName: assets } }
       # Les planches d'effets (effets.py) cuisent deux simulations : environ 2 Gio au pic.
       - { name: tmp, emptyDir: { sizeLimit: 8Gi } }
+    {{- if $mods }}
+      - { name: mods, persistentVolumeClaim: { claimName: mods, readOnly: true } }
+    {{- end }}
 {{- end -}}

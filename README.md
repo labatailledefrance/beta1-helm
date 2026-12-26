@@ -43,7 +43,8 @@ filtrage/                  image `filtrage` : attend que les NetworkPolicies s'a
 | `server.debitClient` | débit visé par client (octets/s, de 10 000 à 1 000 000) : les budgets d'envoi de chaque message en suivent | `60000` |
 | `server.instantanes.periode`, `server.instantanes.gardes` | un instantané du monde toutes les N minutes ; les N plus récents gardés (l'archive d'une partie finie ne s'efface jamais) | `5`, `3` |
 | `server.scenario` | scénario joué, parmi ceux des mods chargés (`officiel`, `vitrine`, `roscanvel` pour `base`) ; le changer remet le monde à zéro | `officiel` |
-| `mods.liste` | mods chargés, dans l'ordre ; `base` est dans l'image du serveur, les autres sont des dossiers de la PVC `mods` | `[base]` |
+| `mods.liste` | mods chargés, dans l'ordre ; `base` est dans l'image du serveur, les autres sont des dossiers de la PVC `mods` ([Mods](#mods)) | `[base]` |
+| `mods.revision` | texte à changer quand les assets d'un mod changent : ils sont alors publiés à nouveau | `""` |
 | `datachain.zones` | départements à produire (`D029`, `D974`…) et `FRANCE` (sources nationales) ; vide : France entière | `[]` |
 | `datachain.marees` | marées calculées depuis FES2022, à déposer dans la PVC `sources` (voir « Marées ») ; `false` : mer à son niveau moyen | `true` |
 | `datachain.suspendu`, `assets.suspendu` | Job créé à l'arrêt, par exemple pour copier des sources déjà téléchargées dans sa PVC | `false` |
@@ -89,6 +90,12 @@ helm upgrade --install game oci://ghcr.io/labatailledefrance/charts/game --versi
 ```
 
 À la première installation, le Job `datachain` télécharge les sources et produit les tiles : le jeu n'est joignable qu'une fois les tiles prêtes. Pour essayer, `--set 'datachain.zones={D029,FRANCE}'` limite la chaîne au Finistère et aux sources nationales. Un serveur redémarré reprend le monde à son dernier instantané ; une nouvelle image du serveur ou un changement de sa configuration (dont `mods.liste` et `server.scenario`) le remet à zéro ; le dernier instantané du monde fini reste archivé sur le volume du serveur (`archives/`), jamais repris.
+
+### Mods
+
+Un mod est un dossier de la PVC `mods`, du nom de son identifiant : son `mod.toml`, ses fichiers TOML et ses assets ([format](https://github.com/labatailledefrance/beta1-assets#assets-dun-mod)). Le copier à côté sous un autre nom puis le renommer : le serveur et le Job `assets` attendent son `mod.toml`, et ne doivent pas en lire une moitié. Puis `--set 'mods.liste={base,mon-mod}'` : le Job `assets` publie ses modèles, icônes, sons et textures avec ceux du jeu, et le monde repart de zéro.
+
+Changer un mod installé : remplacer son dossier, puis `--set mods.revision=2` (ou tout autre texte) si ses assets ont changé, et redémarrer le serveur si ses données ont changé (le monde repart alors de zéro).
 
 ### Adresse des joueurs
 

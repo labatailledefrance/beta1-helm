@@ -31,3 +31,4 @@ stockage:
 # Un mod d'opérateur : PVC « mods », attente de son mod.toml, montage à côté de base.
 mods:
   liste: [base, essai]
+  revision: "2"

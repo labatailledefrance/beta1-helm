@@ -36,8 +36,14 @@ marées, c'est une autre publication. */}}
 {{- $cle | sha256sum | trunc 16 -}}
 {{- end -}}
 
+{{/* Les assets des mods de l'opérateur en font partie : la liste, dans l'ordre, et
+la révision que l'opérateur change avec leurs fichiers, que le chart ne lit pas. */}}
 {{- define "game.publication.assets" -}}
-{{- include "game.image" .Values.assets | sha256sum | trunc 16 -}}
+{{- $cle := include "game.image" .Values.assets -}}
+{{- if include "game.mods.operateur" . | fromJsonArray -}}
+{{- $cle = printf "%s|%s|%v" $cle (join "," .Values.mods.liste) .Values.mods.revision -}}
+{{- end -}}
+{{- $cle | sha256sum | trunc 16 -}}
 {{- end -}}
 
 {{/* Mods de l'opérateur (F-03) : ceux de mods.liste sauf `base`, livré dans
@@ -57,6 +63,15 @@ ici (identifiants de beta1-common, doublons) : un identifiant sert de subPath. *
 {{- fail (printf "mods.liste : mod listé deux fois (%s)" (join ", " $liste)) -}}
 {{- end -}}
 {{- without $liste "base" | toJson -}}
+{{- end -}}
+
+{{/* Attente de chaque mod de l'opérateur (initContainers) : son dossier dans la PVC
+« mods », copié à part puis renommé (README), contient mod.toml. */}}
+{{- define "game.attendreMods" -}}
+{{- range $i, $id := include "game.mods.operateur" . | fromJsonArray -}}
+{{- if $i }}{{ "\n" }}{{ end -}}
+{{- include "game.attendre" (dict "racine" $ "nom" (printf "mod-%d" $i) "volume" "mods" "point" "/operateur" "fichier" (printf "/operateur/%s/mod.toml" $id)) -}}
+{{- end -}}
 {{- end -}}
 
 {{/* Attente d'une publication complète (initContainer) : `assets attendre`. */}}
@@ -99,15 +114,19 @@ conteneur du Job ne démarre qu'une fois la NetworkPolicy appliquée.
 {{- define "game.attenteFiltrage" -}}
 {{- if .Values.filtrage.actif -}}
 initContainers:
-  - name: attente-filtrage
-    image: {{ include "game.image" .Values.filtrage }}
-    env:
-      - { name: DELAI, value: {{ .Values.filtrage.delai | quote }} }
-    {{- include "game.containerSecurity" . | nindent 4 }}
-    resources:
-      requests: { cpu: 10m, memory: 8Mi }
-      limits: { cpu: 100m, memory: 32Mi }
+  {{- include "game.attenteFiltrage.conteneur" . | nindent 2 }}
 {{- end }}
+{{- end -}}
+
+{{- define "game.attenteFiltrage.conteneur" -}}
+- name: attente-filtrage
+  image: {{ include "game.image" .Values.filtrage }}
+  env:
+    - { name: DELAI, value: {{ .Values.filtrage.delai | quote }} }
+  {{- include "game.containerSecurity" . | nindent 2 }}
+  resources:
+    requests: { cpu: 10m, memory: 8Mi }
+    limits: { cpu: 100m, memory: 32Mi }
 {{- end -}}
 {{- define "game.containerSecurity" -}}
 securityContext:
