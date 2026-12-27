@@ -12,6 +12,10 @@ server:
   # Scénario du mod joué (F-03) : `officiel` pour la partie officielle ; le
   # changer remet le monde à zéro (H-01).
   scenario: officiel
+  # Saison de la partie, un nom au choix (H-07) : la changer remet le monde à
+  # zéro sans rien changer d'autre ; la partie finie est archivée sur le volume
+  # du serveur. La laisser reprend la partie, à chaque redémarrage.
+  saison: "1"
   # Réseau routier de la France en mémoire (graphe, CCH, une métrique par classe
   # d'itinéraire) : 9,2 Go au pic, mesurés sur srv le 2026-11-28 (A-07).
   resources:
@@ -106,11 +110,12 @@ filtrage:
     digest: ""
   delai: 60
 
-# Météo réelle (A-11) : CronJob qui écrit meteo.bin depuis ARPEGE (image de
-# la chaîne) ; faux : météo calme.
+# Météo réelle (A-11) : CronJob qui écrit meteo.bin depuis AROME (métropole)
+# et ARPEGE (outre-mer, altitude), environ 900 Mo par run (image de la chaîne) ;
+# faux : météo calme.
 meteo:
   actif: true
-  # Quelques minutes après l'heure : les runs paraissent environ 4 h après 0, 6, 12, 18 h UTC.
+  # Quelques minutes après l'heure : les runs paraissent 4 à 6 h après 0, 6, 12, 18 h UTC.
   horaire: "17 * * * *"
   resources:
     requests: { cpu: 500m, memory: 256Mi }

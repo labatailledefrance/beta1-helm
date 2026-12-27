@@ -43,6 +43,7 @@ filtrage/                  image `filtrage` : attend que les NetworkPolicies s'a
 | `server.debitClient` | débit visé par client (octets/s, de 10 000 à 1 000 000) : les budgets d'envoi de chaque message en suivent | `60000` |
 | `server.instantanes.periode`, `server.instantanes.gardes` | un instantané du monde toutes les N minutes ; les N plus récents gardés (l'archive d'une partie finie ne s'efface jamais) | `5`, `3` |
 | `server.scenario` | scénario joué, parmi ceux des mods chargés (`officiel`, `vitrine`, `roscanvel` pour `base`) ; le changer remet le monde à zéro | `officiel` |
+| `server.saison` | saison de la partie, un nom au choix ; la changer (`--set server.saison=2`) remet le monde à zéro sans rien changer d'autre, la partie finie archivée sur le volume du serveur | `"1"` |
 | `mods.liste` | mods chargés, dans l'ordre ; `base` est dans l'image du serveur, les autres sont des dossiers de la PVC `mods` ([Mods](#mods)) | `[base]` |
 | `mods.revision` | texte à changer quand les assets d'un mod changent : ils sont alors publiés à nouveau | `""` |
 | `datachain.zones` | départements à produire (`D029`, `D974`…) et `FRANCE` (sources nationales) ; vide : France entière | `[]` |
