@@ -1,6 +1,6 @@
 # Météo réelle (A-11) : toutes les heures, `chaine meteo` (image de la chaîne)
-# prend le dernier run d'ARPEGE de Météo-France (données ouvertes, sans jeton)
-# et écrit /meteo/meteo.bin (PVC « meteo »), que le serveur relit et ingère à
+# prend le dernier run d'AROME (métropole) et d'ARPEGE (outre-mer, altitude) de
+# Météo-France (données ouvertes, sans jeton) et écrit /meteo/meteo.bin (PVC « meteo »), que le serveur relit et ingère à
 # un tick fixé. Seul ce pod et les Jobs de données sortent vers Internet (443).
 # En panne, la dernière prévision reste ; sans fichier, le serveur garde une
 # météo calme.
