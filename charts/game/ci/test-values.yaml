@@ -25,7 +25,6 @@ filtrage:
 assets:
   image:
     digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
-  sketchfabSecret: sketchfab
 stockage:
   noeud: srv
 # Un mod d'opérateur : PVC « mods », attente de son mod.toml, montage à côté de base.

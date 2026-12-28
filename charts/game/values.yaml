@@ -125,10 +125,6 @@ assets:
   image:
     repository: ghcr.io/labatailledefrance/beta1-assets
     digest: ""
-  # Secret (clé « token ») du jeton personnel Sketchfab, créé à la main :
-  #   kubectl -n labatailledefrance create secret generic sketchfab --from-literal=token=…
-  # Vide : pas de jeton (les modèles Sketchfab doivent alors être copiés).
-  sketchfabSecret: ""
   suspendu: false
   resources:
     requests: { cpu: "1", memory: 1Gi }
