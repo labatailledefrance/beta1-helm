@@ -13,7 +13,7 @@ charts/game/
     server.yaml            serveur de jeu (StatefulSet à une réplique, Service)
     donnees.yaml           serveur de données nginx : /tiles/, /assets/, /publications.json
     datachain.yaml         Job qui produit les tiles depuis les données de l'IGN, de l'INSEE et de FES2022
-    assets.yaml            Job qui télécharge, vérifie et convertit les assets
+    assets.yaml            Job qui fait les assets du jeu et publie ceux des mods
     meteo.yaml             CronJob de la météo réelle (Météo-France)
     stockage.yaml          volumes des données, gardés à la désinstallation
     ingress.yaml           IngressRoute Traefik : TLS, limites par adresse IP, renvoi vers le site
@@ -42,14 +42,13 @@ filtrage/                  image `filtrage` : attend que les NetworkPolicies s'a
 | `server.joueursMax` | joueurs connectés au plus ; au-delà, « serveur plein » ; `0` : sans limite | `1000` |
 | `server.debitClient` | débit visé par client (octets/s, de 10 000 à 1 000 000) : les budgets d'envoi de chaque message en suivent | `60000` |
 | `server.instantanes.periode`, `server.instantanes.gardes` | un instantané du monde toutes les N minutes ; les N plus récents gardés (l'archive d'une partie finie ne s'efface jamais) | `5`, `3` |
-| `server.scenario` | scénario joué, parmi ceux des mods chargés (`officiel`, `vitrine`, `roscanvel` pour `base`) ; le changer remet le monde à zéro | `officiel` |
+| `server.scenario` | scénario joué, parmi ceux des mods chargés (`officiel` pour `base`) ; le changer remet le monde à zéro | `officiel` |
 | `server.saison` | saison de la partie, un nom au choix ; la changer (`--set server.saison=2`) remet le monde à zéro sans rien changer d'autre, la partie finie archivée sur le volume du serveur | `"1"` |
 | `mods.liste` | mods chargés, dans l'ordre ; `base` est dans l'image du serveur, les autres sont des dossiers de la PVC `mods` ([Mods](#mods)) | `[base]` |
 | `mods.revision` | texte à changer quand les assets d'un mod changent : ils sont alors publiés à nouveau | `""` |
 | `datachain.zones` | départements à produire (`D029`, `D974`…) et `FRANCE` (sources nationales) ; vide : France entière | `[]` |
 | `datachain.marees` | marées calculées depuis FES2022, à déposer dans la PVC `sources` (voir « Marées ») ; `false` : mer à son niveau moyen | `true` |
 | `datachain.suspendu`, `assets.suspendu` | Job créé à l'arrêt, par exemple pour copier des sources déjà téléchargées dans sa PVC | `false` |
-| `assets.sketchfabSecret` | Secret (clé `token`) d'un jeton Sketchfab ; vide : les modèles Sketchfab doivent être copiés | `""` |
 | `meteo.actif` | météo réelle ; `false` : météo calme | `true` |
 | `meteo.horaire` | horaire du CronJob météo | `"17 * * * *"` |
 | `donnees.limites.requetes`, `donnees.limites.debit` | requêtes simultanées par adresse IP et débit de chacune | `16`, `1m` |

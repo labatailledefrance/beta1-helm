@@ -1,9 +1,7 @@
-# Assets du jeu : téléchargement puis conversion (Blender) dans la PVC
+# Assets du jeu : faits par des scripts (Blender, Rust) dans la PVC
 # « assets », publication adressée par le digest de l'image. Même principe que
 # la chaîne de données : sort aussitôt si la publication est complète.
 # Les assets des mods de l'opérateur (F-03) sont publiés avec ceux de `base`.
-# Poly Pizza refuse les IP de datacenter : les modèles Quaternius se copient
-# sous sources/ avant (README).
 {{- $id := include "game.publication.assets" . }}
 {{- $spec := include "game.job.assets" (dict "racine" . "id" $id) }}
 apiVersion: batch/v1
@@ -53,11 +51,6 @@ template:
         {{- if $mods }}
           - --mods
           - {{ join "," $r.Values.mods.liste | quote }}
-        {{- end }}
-        {{- with $r.Values.assets.sketchfabSecret }}
-        env:
-          - name: SKETCHFAB_TOKEN
-            valueFrom: { secretKeyRef: { name: {{ . }}, key: token } }
         {{- end }}
         {{- include "game.containerSecurity" $r | nindent 8 }}
         resources:
