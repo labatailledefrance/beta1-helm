@@ -21,6 +21,7 @@ charts/game/
     network-policies.yaml  tout fermé, sauf l'entrée depuis Traefik et la sortie des Jobs en 443
     _helpers.tpl           labels, images par digest, identifiants des publications
 donnees/                   image `donnees` : nginx durci, non root
+mise-a-jour/               exemple de mise à jour de nuit du serveur, partie gardée
 observabilite/             exemple de destination de la télémétrie : SigNoz, ses NetworkPolicies, tableaux
 filtrage/                  image `filtrage` : attend que les NetworkPolicies s'appliquent avant un Job
 .github/workflows/ci.yml   vérification du chart ; après fusion, publication et signature
@@ -89,7 +90,7 @@ helm upgrade --install game oci://ghcr.io/labatailledefrance/charts/game --versi
   --set filtrage.image.digest=$FILTRAGE
 ```
 
-À la première installation, le Job `datachain` télécharge les sources et produit les tiles : le jeu n'est joignable qu'une fois les tiles prêtes. Pour essayer, `--set 'datachain.zones={D029,FRANCE}'` limite la chaîne au Finistère et aux sources nationales. Un serveur redémarré reprend le monde à son dernier instantané ; une nouvelle image du serveur ou un changement de sa configuration (dont `mods.liste` et `server.scenario`) le remet à zéro ; le dernier instantané du monde fini reste archivé sur le volume du serveur (`archives/`), jamais repris.
+À la première installation, le Job `datachain` télécharge les sources et produit les tiles : le jeu n'est joignable qu'une fois les tiles prêtes. Pour essayer, `--set 'datachain.zones={D029,FRANCE}'` limite la chaîne au Finistère et aux sources nationales. Un serveur redémarré reprend le monde à son dernier instantané, une nouvelle image aussi si elle lit le même monde (même format d'instantané, même contenu du jeu ; `beta1-server --partie-gardee` le dit d'avance) ; un autre contenu (dont `mods.liste`), d'autres tiles, un autre `server.scenario` ou une autre `server.saison` le remettent à zéro ; le dernier instantané du monde fini reste archivé sur le volume du serveur (`archives/`), jamais repris. Pour le tenir à jour chaque nuit sans perdre la partie : [mise-a-jour/](mise-a-jour/README.md).
 
 ### Mods
 
