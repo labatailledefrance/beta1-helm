@@ -1,15 +1,15 @@
 [Unit]
-Description=La Bataille de France : serveur de jeu à jour, partie gardée
+Description=La Bataille de France : serveur de jeu redémarré et à jour, partie gardée
 Wants=network-online.target
 After=network-online.target k3s.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/sbin/mise-a-jour-jeu
-# Réglages de l'administrateur (WEBHOOK, PATIENCE…) ; facultatif, lisible par root seul.
+ExecStart=/usr/local/sbin/mise-a-jour-jeu --a 00:00
+# Réglages de l'administrateur (WEBHOOK, COPIES…) ; facultatif, lisible par root seul.
 EnvironmentFile=-/etc/labatailledefrance/mise-a-jour.env
-# L'attente des joueurs, puis la bascule.
-TimeoutStartSec=4h
+# La préparation, l'attente de l'heure, puis la coupure.
+TimeoutStartSec=90min
 # Caches de helm, de kubectl et de cosign.
 CacheDirectory=labatailledefrance
 StateDirectory=labatailledefrance

@@ -1,8 +1,10 @@
 [Unit]
-Description=La Bataille de France : mise à jour du serveur de jeu, chaque nuit
+Description=La Bataille de France : mise à jour du serveur de jeu, chaque nuit à minuit
 
 [Timer]
-OnCalendar=*-*-* 00:00:00
+# Un quart d'heure pour tout préparer ; la coupure, elle, est à minuit (`--a` du service).
+OnCalendar=*-*-* 23:45:00
+AccuracySec=1s
 
 [Install]
 WantedBy=timers.target

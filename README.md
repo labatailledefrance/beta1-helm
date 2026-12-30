@@ -21,7 +21,7 @@ charts/game/
     network-policies.yaml  tout fermé, sauf l'entrée depuis Traefik et la sortie des Jobs en 443
     _helpers.tpl           labels, images par digest, identifiants des publications
 donnees/                   image `donnees` : nginx durci, non root
-mise-a-jour/               exemple de mise à jour de nuit du serveur, partie gardée
+mise-a-jour/               exemple de redémarrage et de mise à jour de nuit du serveur, partie gardée
 observabilite/             exemple de destination de la télémétrie : SigNoz, ses NetworkPolicies, tableaux
 filtrage/                  image `filtrage` : attend que les NetworkPolicies s'appliquent avant un Job
 .github/workflows/ci.yml   vérification du chart ; après fusion, publication et signature
