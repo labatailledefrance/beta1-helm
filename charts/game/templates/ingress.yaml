@@ -67,6 +67,9 @@ spec:
     average: {{ .Values.traefik.rateLimitDonnees.average }}
     burst: {{ .Values.traefik.rateLimitDonnees.burst }}
 ---
+# /ws : connexions ouvertes à la fois par adresse IP, un foyer en IPv6 (/64). Sans
+# `sourceCriterion`, Traefik les compte pour tout l'hôte : personne n'entre plus
+# au-delà, quel que soit le nombre de joueurs.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
@@ -76,6 +79,9 @@ metadata:
 spec:
   inFlightReq:
     amount: {{ .Values.traefik.rateLimitWs.inFlight }}
+    sourceCriterion:
+      ipStrategy:
+        ipv6Subnet: 64
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
