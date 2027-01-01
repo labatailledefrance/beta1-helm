@@ -74,10 +74,17 @@ ici (identifiants de beta1-common, doublons) : un identifiant sert de subPath. *
 {{- end -}}
 {{- end -}}
 
+{{/* Image des attentes : celle des assets, ou celle d'`attente.image`. Elle est dans le gabarit du pod du serveur : sans
+valeur à part, publier d'autres assets le redémarrerait. */}}
+{{- define "game.image.attente" -}}
+{{- $digest := ((.Values.attente).image).digest | default .Values.assets.image.digest -}}
+{{- include "game.image" (dict "image" (dict "repository" .Values.assets.image.repository "digest" $digest)) -}}
+{{- end -}}
+
 {{/* Attente d'une publication complète (initContainer) : `assets attendre`. */}}
 {{- define "game.attendre" -}}
 - name: attendre-{{ .nom }}
-  image: {{ include "game.image" .racine.Values.assets }}
+  image: {{ include "game.image.attente" .racine }}
   args: ["attendre", "--fichier", {{ .fichier | quote }}]
   securityContext:
     allowPrivilegeEscalation: false
