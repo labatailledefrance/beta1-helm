@@ -110,6 +110,12 @@ filtrage:
     digest: ""
   delai: 60
 
+# Attente des publications, au démarrage des pods : image des assets à garder quand ils changent, pour que le serveur de jeu
+# ne redémarre pas. Vide : celle d'`assets`.
+attente:
+  image:
+    digest: ""
+
 # Météo réelle (A-11) : CronJob qui écrit meteo.bin depuis AROME (métropole)
 # et ARPEGE (outre-mer, altitude), environ 900 Mo par run (image de la chaîne) ;
 # faux : météo calme.

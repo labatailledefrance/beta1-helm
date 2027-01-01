@@ -34,6 +34,7 @@ filtrage/                  image `filtrage` : attend que les NetworkPolicies s'a
 | `host` | nom d'hôte public du jeu | `srv.labatailledefrance.fr` |
 | `site` | adresse vers laquelle renvoie le reste de l'hôte | `https://labatailledefrance.fr/` |
 | `server.image.digest`, `donnees.image.digest`, `datachain.image.digest`, `assets.image.digest`, `filtrage.image.digest` | digests des images (`sha256:…`), obligatoires : jamais de tag | `""` |
+| `attente.image.digest` | image des assets qui attend les publications au démarrage des pods ; lui laisser l'ancien digest quand `assets.image.digest` change évite de redémarrer le serveur ; vide : celle des assets | `""` |
 | `server.threads` | threads de la simulation | `16` |
 | `server.persistence.size` | volume du serveur (instantanés du monde ; archives des mondes finis et parties enregistrées, à vider par l'opérateur) | `20Gi` |
 | `server.otel.actif`, `server.otel.env` | télémétrie du serveur (journaux, métriques et traces des ticks lents en OpenTelemetry) et ses variables `OTEL_*` (destination, attributs…) ; la sortie du pod vers la destination s'ouvre par une NetworkPolicy à part (voir « Télémétrie ») | `false`, `{}` |
@@ -71,7 +72,7 @@ Vérifier la signature du chart et des images **avant** l'installation, avec **c
 ISSUER=https://token.actions.githubusercontent.com
 CHART_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/chart\.yml@.+$'
 IMAGE_ID='^https://github\.com/labatailledefrance/\.github/\.github/workflows/image\.yml@.+$'
-VERSION=0.16.0
+VERSION=0.22.0
 SERVER=sha256:…      # digests publiés par la CI de chaque dépôt
 DONNEES=sha256:…
 DATACHAIN=sha256:…
