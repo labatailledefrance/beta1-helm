@@ -43,7 +43,7 @@ filtrage/                  image `filtrage` : attend que les NetworkPolicies s'a
 | `server.joueursMax` | joueurs connectés au plus ; au-delà, « serveur plein » ; `0` : sans limite | `1000` |
 | `server.debitClient` | débit visé par client (octets/s, de 10 000 à 1 000 000) : les budgets d'envoi de chaque message en suivent | `60000` |
 | `server.instantanes.periode`, `server.instantanes.gardes` | un instantané du monde toutes les N minutes ; les N plus récents gardés (l'archive d'une partie finie ne s'efface jamais) | `5`, `3` |
-| `server.scenario` | scénario joué, parmi ceux des mods chargés (`officiel` pour `base`) ; le changer remet le monde à zéro | `officiel` |
+| `server.scenario` | scénario joué, parmi ceux des mods chargés (`officiel` pour `base`) ; le changer demande une autre `server.saison` | `officiel` |
 | `server.saison` | saison de la partie, un nom au choix ; la changer (`--set server.saison=2`) remet le monde à zéro sans rien changer d'autre, la partie finie archivée sur le volume du serveur | `"1"` |
 | `mods.liste` | mods chargés, dans l'ordre ; `base` est dans l'image du serveur, les autres sont des dossiers de la PVC `mods` ([Mods](#mods)) | `[base]` |
 | `mods.revision` | texte à changer quand les assets d'un mod changent : ils sont alors publiés à nouveau | `""` |
@@ -90,7 +90,7 @@ helm upgrade --install game oci://ghcr.io/labatailledefrance/charts/game --versi
   --set filtrage.image.digest=$FILTRAGE
 ```
 
-À la première installation, le Job `datachain` télécharge les sources et produit les tiles : le jeu n'est joignable qu'une fois les tiles prêtes. Pour essayer, `--set 'datachain.zones={D029,FRANCE}'` limite la chaîne au Finistère et aux sources nationales. Un serveur redémarré reprend le monde à son dernier instantané, une nouvelle image aussi si elle lit le même monde (même format d'instantané, même contenu du jeu ; `beta1-server --partie-gardee` le dit d'avance) ; un autre contenu (dont `mods.liste`), d'autres tiles, un autre `server.scenario` ou une autre `server.saison` le remettent à zéro ; le dernier instantané du monde fini reste archivé sur le volume du serveur (`archives/`), jamais repris. Pour le tenir à jour chaque nuit sans perdre la partie : [mise-a-jour/](mise-a-jour/README.md).
+À la première installation, le Job `datachain` télécharge les sources et produit les tiles : le jeu n'est joignable qu'une fois les tiles prêtes. Pour essayer, `--set 'datachain.zones={D029,FRANCE}'` limite la chaîne au Finistère et aux sources nationales. Un serveur redémarré reprend le monde à son dernier instantané, une nouvelle image aussi, même après un changement du contenu du jeu ; `beta1-server --partie-gardee` le vérifie d'avance. S'il ne sait pas le reprendre (d'autres tiles, un autre `server.scenario`, un mod retiré), il refuse de démarrer plutôt que de le remplacer. Une autre `server.saison` commence un monde neuf ; le dernier instantané du monde fini reste archivé sur le volume du serveur (`archives/`), jamais repris. Pour le tenir à jour chaque nuit sans perdre la partie : [mise-a-jour/](mise-a-jour/README.md).
 
 ### Mods
 
