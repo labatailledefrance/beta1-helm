@@ -19,7 +19,7 @@ Le serveur redémarre sur la **même version** si la nouvelle :
 - n'est pas l'image du dernier commit de `main`, signée par la CI pour ce commit (cosign) ;
 - effacerait des réglages posés à la main, hors de Helm (`kubectl set env`, un montage ajouté), et peut-être la partie, si c'est la saison : les reprendre d'abord dans les valeurs du chart ;
 - parle un autre protocole que la dernière release du [client](https://github.com/labatailledefrance/beta1-client) : les joueurs ne pourraient plus se connecter ;
-- remettrait la partie à zéro : autre format d'instantané ou autre contenu du jeu. Il le demande à la nouvelle version elle-même (`--partie-gardee`), sur les instantanés de la partie, en lecture seule.
+- ne sait pas reprendre la partie. C'est la nouvelle version qui le dit : elle la reprend d'avance (`--partie-gardee`), sur ses instantanés, en lecture seule, et vérifie que tout y est.
 
 Ces deux derniers cas restent une décision de l'administrateur : `helm upgrade`, à la main. Si la nouvelle version ne démarre pas, l'ancienne est remise.
 
